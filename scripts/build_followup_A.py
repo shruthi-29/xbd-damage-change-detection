@@ -31,8 +31,9 @@ follow-up **after** seeing the main test results. It is therefore reported
 - Every parameter introduced here (temperatures, per-class score offsets,
   abstention thresholds) is fitted on the **validation events only**
   (hurricane-matthew, socal-fire).
-- The test events (guatemala-volcano, hurricane-harvey) are evaluated once
-  with the validation-fitted parameters.
+- The test events (guatemala-volcano, hurricane-harvey) are evaluated with the
+  validation-fitted parameters. Because this follow-up was prompted by the main
+  test results, these numbers are exploratory, not a fresh confirmatory test.
 
 **What is tested.**
 

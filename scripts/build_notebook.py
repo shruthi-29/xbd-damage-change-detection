@@ -183,7 +183,9 @@ md(r'''
 The archive is expected at `data/train_images_labels_targets.tar` (or set
 `XBD_ARCHIVE`). `SMOKE_TEST=True` runs a small end-to-end check with one seed
 and capped, class-balanced subsets; switch it off for the real experiment
-(three seeds, all buildings, 12 epochs). Every setting below is shared by all
+(three seeds, all buildings, 12 epochs). Smoke-test outputs go to
+`xbd_results_smoke/` and the full run writes to `xbd_results/`, so a smoke test
+cannot overwrite the main results. Every setting below is shared by all
 models, which keeps the comparisons controlled.
 ''')
 
@@ -204,11 +206,13 @@ _CWD = Path.cwd().resolve()  # notebooks live in <repo>/notebooks
 PROJECT_DIR = Path(os.environ.get("XBD_PROJECT_DIR", _CWD.parent if _CWD.name == "notebooks" else _CWD))
 DATA_ARCHIVE = Path(os.environ.get("XBD_ARCHIVE", str(PROJECT_DIR / "data" / "train_images_labels_targets.tar")))
 EXTRACT_DIR = Path(os.environ.get("XBD_EXTRACT_DIR", str(PROJECT_DIR / "data" / "xbd_extracted")))
-OUTPUT_DIR = Path(os.environ.get("XBD_OUTPUT_DIR", str(PROJECT_DIR / "xbd_results")))
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
 # ---- Run mode ----
 SMOKE_TEST = True
+# Smoke tests write to their own folder, so they can never overwrite the main results.
+OUTPUT_DIR = Path(os.environ.get(
+    "XBD_OUTPUT_DIR", str(PROJECT_DIR / ("xbd_results_smoke" if SMOKE_TEST else "xbd_results"))
+))
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 SEEDS = (42,) if SMOKE_TEST else (42, 123, 2026)
 MAX_TRAIN_ROWS = 1600 if SMOKE_TEST else None
 MAX_VAL_ROWS = 400 if SMOKE_TEST else None
@@ -218,7 +222,7 @@ RESUME_FROM_CHECKPOINTS = True  # reuse a checkpoint only if its saved config ma
 
 # ---- Building crops ----
 IMAGE_SIZE = 128          # network input size after resizing
-CROP_SCALE = 1.5          # crop side = CROP_SCALE x longest side of the building polygon (adds context)
+CROP_SCALE = 1.5          # crop side = CROP_SCALE x longer side of the post-polygon bounding box (adds context)
 MIN_CROP, MAX_CROP = 32, 384  # limits on the square crop in source pixels, before resizing
 
 # ---- Event-disjoint split ----
@@ -638,10 +642,12 @@ if SMOKE_TEST:
 md(r'''
 ## 6. Building crops: sized to the polygon, resized, cached once
 
-Each crop is a square centred on the building polygon, with side
-`CROP_SCALE ×` the polygon's longest side (clamped to `[MIN_CROP, MAX_CROP]`
-pixels). The same side length is used for the pre- and post-disaster crop,
-and both are resized to `IMAGE_SIZE × IMAGE_SIZE`. Out-of-image regions are
+Each crop is a square with side `CROP_SCALE ×` the longer side of the
+post-disaster polygon's bounding box (clamped to `[MIN_CROP, MAX_CROP]`
+pixels). The pre crop is centred on the pre-disaster annotation centre and
+the post crop on the post-disaster annotation centre, with this common side
+length. These are matched building-centred crops, not identical pixel
+coordinates, and image registration accuracy is not measured. Both are resized to `IMAGE_SIZE × IMAGE_SIZE`. Out-of-image regions are
 padded with black.
 
 Crops for every row in this run are written once to a memory-mapped `.npy`
@@ -846,7 +852,9 @@ Controlled comparisons (§9):
 - **Representation ablation:** `[pre, post]` vs `[post, |post − pre|]`, the
   proposal's "raw concatenation vs absolute feature-difference fusion".
 - **Feature-difference ablation:** `[pre, post]` vs `[pre, post, |post − pre|]`.
-  Only the explicit difference term is added; everything else is identical.
+  Only the explicit difference term is added. The classifier head's input
+  grows from 1,024 to 1,536 features (about 0.13 M more parameters);
+  everything else is identical.
 - **Uncertainty ablation (§11):** deterministic softmax vs MC dropout on the
   same trained team model.
 
@@ -1169,7 +1177,14 @@ if measured:
 md(r'''
 ## 9. Test metrics, H1 evaluation and controlled ablations
 
-**Primary metric:** macro-F1 over the four classes (no-damage dominates xBD).
+**Primary metric:** macro-F1 (no-damage dominates xBD). **Label policy:** F1
+is averaged over the classes present in the true labels of the evaluated
+set. This equals scikit-learn's default (classes in the true or predicted
+labels) and a fixed four-class average whenever all four classes are
+present, as in every full validation/test partition, both test events and
+every test bootstrap resample. On subsets missing a class (for example small
+per-event slices of the robustness subset) the definitions differ, so such
+subsets report class counts and are not compared as four-class scores.
 **Secondary:** per-class precision/recall/F1, ordinal severity MAE (labels
 0–3), expected calibration error (ECE, 15 bins). **Supplementary:** accuracy,
 balanced accuracy, quadratic weighted kappa (QWK), per-event results.
@@ -1782,9 +1797,11 @@ show_errors(SELECTED_MODEL, SEEDS[0], count=4, most_confident=False)
 ''')
 
 md(r'''
-## 14. Results interpretation (written by the team after the full run)
+## 14. Results interpretation guide
 
-Use only measured tables and figures from a run with `SMOKE_TEST=False`.
+The answers for the full run are written in §14 of `02_main_experiment.ipynb`
+and in `reports/progress_report/`. Use only measured tables and figures from a
+run with `SMOKE_TEST=False`.
 Address each question; report negative and mixed results plainly.
 
 1. **H1, pairing:** did `resnet18_pair_absdiff` beat `resnet18_post` on
@@ -1858,17 +1875,20 @@ evaluation.
 md(r'''
 ## 16. Requirements coverage
 
+What the pipeline covers. The results and their interpretation come from the
+full run (`02_main_experiment.ipynb`, §9–§14), not from this notebook.
+
 - Research question and testable hypotheses stated (top of notebook).
 - Dataset source, access, inputs, labels, class/event counts and license reported (§3–§4).
 - Event-disjoint split frozen before training and reported with class counts (§5, `event_split.json`).
-- Validation used only for checkpoints and the abstention threshold; test used only for final evaluation.
+- Validation used only for checkpoints and the abstention threshold; in this notebook the test events are used only for the main-run evaluation. Follow-ups A and B (separate notebooks) were designed after this evaluation and are disclosed as post-hoc, exploratory analyses.
 - Reference baseline, strong baseline, fusion baseline and team model all trained with identical settings (§7–§8).
 - Main comparison plus at least two controlled ablations reported with paired bootstrap CIs (§9, §11).
 - Per-class, per-event, robustness and uncertainty-under-corruption results included (§10–§12).
 - Three seeds run (`SMOKE_TEST=False`); mean ± SD and 95% CIs reported (§9, §13).
 - Macro-F1, per-class recall, severity MAE, ECE, risk–coverage, balanced accuracy, QWK, latency and parameters reported.
 - Qualitative error examples reviewed and discussed (§13).
-- Limitations, mixed/negative results and the measured compute budget discussed (§14–§15).
+- H1/H2 conclusions, mixed/negative results, limitations and the measured compute budget discussed (§14–§15; full write-up in `reports/progress_report/`).
 - Papers, dataset, pretrained weights and libraries cited (§15).
 - All tables and figures come from a full run; no smoke-test outputs presented as results.
 

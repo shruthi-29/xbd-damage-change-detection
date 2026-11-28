@@ -28,7 +28,7 @@ def code(text):
 
 
 md(r'''
-# Follow-up B: training recipe v2 (photometric augmentation + ordinal loss)
+# Follow-up B: combined training-recipe comparison (recipe v2)
 
 ### Team 11 | DATA 255 | companion to `02_main_experiment.ipynb`
 
@@ -42,7 +42,12 @@ reported **in addition to** the main results, never instead of them.
 - Everything else is unchanged from v1: event split, crops, architectures,
   optimiser, learning rate, epochs, batch size, class weights, seeds,
   checkpoint rule (best **validation** macro-F1) and all evaluation code.
-- The test events are evaluated once for v2.
+- The test events are evaluated for v2. Because this follow-up was prompted by
+  the main test results, these numbers are exploratory, not a fresh
+  confirmatory test.
+- Several components change together (per-view photometric augmentation,
+  random erasing and the ordinal loss term), so any difference is attributable
+  to the combined recipe, not to one component such as the loss.
 
 **What changes (identically for all five models).**
 
