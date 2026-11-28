@@ -69,4 +69,4 @@ Validation macro-F1 is about 0.43–0.46. The test set is 97% hurricane-harvey, 
 
 ## Data licence
 
-The xBD / xView2 data is released under CC BY-NC-SA 4.0 (Gupta et al., 2019, arXiv:1911.09296). No imagery is redistributed here.
+The xBD / xView2 data is released under CC BY-NC-SA 4.0 (Gupta et al., 2019, arXiv:1911.09296). The dataset itself is not included. The example building crops in `reports/progress_report/figures/examples.png` and the progress report are derived from xBD imagery and are shared under the same CC BY-NC-SA 4.0 licence, for non-commercial use with attribution to the xBD authors.
