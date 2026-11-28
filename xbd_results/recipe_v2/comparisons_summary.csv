@@ -1,0 +1,6 @@
+comparison,seeds,delta_macro_f1_mean,delta_macro_f1_sd,seeds_f1_ci_above_zero,seeds_f1_ci_below_zero,delta_mae_mean,seeds_mae_ci_below_zero
+H1 pairing: post-only -> team model,3,-0.0012713946897254063,0.018261847150402896,0,0,-0.01923925891115193,1
+H1 fusion: concat -> team model (representation ablation),3,0.002574577991370869,0.009120893624151288,0,0,-0.01200495578245823,2
+"Feature-difference ablation: [pre,post] -> [pre,post,|diff|]",3,0.005307678761158202,0.009050786534124338,0,0,-0.005639338659375419,0
+Paired input: post-only -> concat,3,-0.003845972681096275,0.009257642186546051,0,0,-0.007234303128693702,1
+Reference: scratch CNN -> ResNet-18 post-only,3,0.003927177469461428,0.003875310690473318,0,0,-0.1995556884692613,3
