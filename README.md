@@ -18,14 +18,15 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 ├── notebooks/
 │   ├── 00_pipeline.ipynb                       full pipeline, unexecuted (SMOKE_TEST = True by default)
 │   ├── 01_smoke_test.ipynb                     end-to-end smoke test on capped subsets
-│   ├── 02_main_experiment.ipynb                main experiment, executed: 5 models × 3 seeds, test evaluated once
-│   ├── 03_followup_A_posthoc.ipynb             follow-up A: temperature scaling, class offsets, seed ensembles
-│   └── 04_followup_B_recipe_v2.ipynb           follow-up B: photometric augmentation + ordinal loss, retrained
+│   ├── 02_main_experiment.ipynb                main experiment, executed: 5 models × 3 seeds, main-run test evaluation
+│   ├── 03_followup_A_posthoc.ipynb             follow-up A (post-hoc): temperature scaling, class offsets, seed ensembles
+│   └── 04_followup_B_recipe_v2.ipynb           follow-up B (post-hoc): combined training-recipe comparison
 ├── scripts/
 │   ├── build_notebook.py                       generates 00_pipeline.ipynb
 │   ├── build_followup_A.py                     generates 03_followup_A_posthoc.ipynb
 │   ├── build_followup_B.py                     generates 04_followup_B_recipe_v2.ipynb
-│   └── make_evidence.py                        sanity checks and figures for the progress report
+│   ├── make_evidence.py                        sanity checks and figures for the progress report
+│   └── build_report_docx.js                    Word version of the progress report
 ├── xbd_results/                                split, result tables (CSV), run configuration
 │   ├── posthoc_A/                              follow-up A outputs
 │   └── recipe_v2/                              follow-up B outputs
@@ -34,15 +35,27 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 └── data/                                       dataset, not in the repository (see below)
 ```
 
-Follow-ups A and B were decided **after** the main test evaluation. They are reported separately and labelled post-hoc.
+Follow-ups A and B were decided **after** the main test evaluation. They are reported separately as post-hoc, exploratory analyses, and the test events are not used to choose any future method. Follow-up B changes per-view photometric augmentation, random erasing and the loss together, so its results describe the combined recipe, not any single component.
 
 ## Reproducing
 
 1. Download the **xView2 Challenge training set** (`train_images_labels_targets.tar`, ~7.8 GB, SHA1 `b37a4ef4ee9c909e2b19d046e49d42ee3965714b`) from https://xview2.org/download-links and place it at `data/train_images_labels_targets.tar`.
 2. Create the environment with Python 3.13: install PyTorch with CUDA (`pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128`), then `pip install -r requirements.txt`.
-3. From `notebooks/`, run `00_pipeline.ipynb` with `SMOKE_TEST = True` to check the pipeline, then with `SMOKE_TEST = False` for the full run (about 7 GPU-hours on an RTX 4090; the crop cache needs about 15 GB of disk). The archive is extracted to `data/xbd_extracted/` and all outputs go to `xbd_results/`.
+3. From `notebooks/`, run `00_pipeline.ipynb` with `SMOKE_TEST = True` to check the pipeline, then with `SMOKE_TEST = False` for the full run (about 7 GPU-hours on an RTX 4090; the crop cache needs about 15 GB of disk). The archive is extracted to `data/xbd_extracted/`. Smoke-test outputs go to `xbd_results_smoke/` and full-run outputs to `xbd_results/`, so a smoke test cannot overwrite the main results. To keep the committed results untouched while reproducing, point the full run elsewhere with the `XBD_OUTPUT_DIR` environment variable.
 4. Follow-ups: run `03_followup_A_posthoc.ipynb` (minutes; uses the main-run checkpoints) and `04_followup_B_recipe_v2.ipynb` (about 7 GPU-hours), also from `notebooks/`.
-5. Progress-report evidence: `python scripts/make_evidence.py` from the repository root.
+
+Checkpoints (`*.pt`, about 1.3 GB) are not in the repository. Their SHA-256 checksums are listed in `xbd_results/checkpoint_sha256.csv`, so retrained or shared checkpoints can be verified.
+
+## Rebuilding the progress report
+
+From the repository root:
+
+1. Evidence and figures (needs the main-run checkpoints and crop cache): `python scripts/make_evidence.py`
+2. PDF, from the HTML source, with Chrome or Edge:
+   `msedge --headless=new --no-pdf-header-footer --print-to-pdf=reports/progress_report/DATA255_Team11_Progress_Report.pdf reports/progress_report/progress_report.html`
+3. Word version: `npm install docx@9.5.1`, then `node scripts/build_report_docx.js`. Its text mirrors the HTML, so edit both together. Figure 1 is `reports/progress_report/figures/pipeline.png`, a rendering of the HTML's SVG diagram.
+
+The interpretation of the main-run results (H1, H2, robustness, cost) is in §14 of `notebooks/02_main_experiment.ipynb` and in the progress report.
 
 The event split is frozen in `xbd_results/event_split.json`:
 
@@ -65,7 +78,9 @@ Not in the repository: the dataset, crop caches (`*.npy`), model checkpoints (`*
 | ResNet-18, [pre, post, \|post − pre\|] | 0.240 ± 0.005 | 0.866 |
 | Always "no damage" (trivial) | 0.170 | 0.873 |
 
-Validation macro-F1 is about 0.43–0.46. The test set is 97% hurricane-harvey, where flood damage is largely invisible from overhead and most damaged buildings are predicted "no damage". See `reports/progress_report/` for the full analysis.
+Validation macro-F1 is about 0.43–0.46. Hurricane-harvey contributes 97.1% of the test buildings, so pooled test results are essentially Harvey's, and every model predicts "no damage" for 84–97% of Harvey's minor and major buildings. That many of these roofs look intact in RGB imagery is a plausible explanation, not yet verified.
+
+**What the results support.** H1 is mixed and, as stated, not supported: the team model beats post-only ResNet-18 but not simple [pre, post] concatenation on macro-F1. Adding the difference term to concatenation lowers severity MAE in all three seeds but does not change macro-F1. H2 has limited support: uncertainty flags errors only weakly, MC dropout adds nothing over softmax, and the validation abstention threshold did not transfer to the test events. Three seeds measure training variability, not generalisation across disasters. Per-event and equal-event results are in §14 of `notebooks/02_main_experiment.ipynb`; the full analysis is in `reports/progress_report/`.
 
 ## Data licence
 
