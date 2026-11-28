@@ -1,0 +1,19 @@
+{
+  "train": [
+    "hurricane-florence",
+    "hurricane-michael",
+    "mexico-earthquake",
+    "midwest-flooding",
+    "palu-tsunami",
+    "santa-rosa-wildfire"
+  ],
+  "validation": [
+    "hurricane-matthew",
+    "socal-fire"
+  ],
+  "test": [
+    "guatemala-volcano",
+    "hurricane-harvey"
+  ],
+  "rule": "label-count rule: every class >= 100 buildings per split; building shares closest to (0.7, 0.15, 0.15)"
+}

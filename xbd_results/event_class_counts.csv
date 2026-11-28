@@ -1,0 +1,12 @@
+event,no-damage,minor-damage,major-damage,destroyed,total
+guatemala-volcano,639,9,9,25,682
+hurricane-florence,4689,132,1245,54,6120
+hurricane-harvey,11423,2663,8238,401,22725
+hurricane-matthew,2515,6548,1945,2147,13155
+hurricane-michael,14588,5207,1902,757,22454
+mexico-earthquake,32066,110,18,2,32196
+midwest-flooding,8128,149,119,75,8471
+palu-tsunami,25455,1,571,4966,30993
+santa-rosa-wildfire,9285,78,63,3471,12897
+socal-fire,8638,83,51,1329,10101
+ALL,117426,14980,14161,13227,159794

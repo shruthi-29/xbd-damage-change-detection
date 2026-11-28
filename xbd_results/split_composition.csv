@@ -1,0 +1,4 @@
+split,events,buildings,share_of_buildings,no-damage,minor-damage,major-damage,destroyed
+train,"hurricane-florence, hurricane-michael, mexico-earthquake, midwest-flooding, palu-tsunami, santa-rosa-wildfire",113131,0.7079802746035521,94211,5677,3918,9325
+validation,"hurricane-matthew, socal-fire",23256,0.14553737937594652,11153,6631,1996,3476
+test,"guatemala-volcano, hurricane-harvey",23407,0.1464823460205014,12062,2672,8247,426
