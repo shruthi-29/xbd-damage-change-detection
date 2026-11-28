@@ -1,0 +1,646 @@
+{
+  "splits": {
+    "train": {
+      "n": 113131,
+      "events": [
+        "hurricane-florence",
+        "hurricane-michael",
+        "mexico-earthquake",
+        "midwest-flooding",
+        "palu-tsunami",
+        "santa-rosa-wildfire"
+      ],
+      "scenes": 1327,
+      "counts": {
+        "no-damage": 94211,
+        "minor-damage": 5677,
+        "major-damage": 3918,
+        "destroyed": 9325
+      },
+      "share": {
+        "no-damage": 0.8328,
+        "minor-damage": 0.0502,
+        "major-damage": 0.0346,
+        "destroyed": 0.0824
+      }
+    },
+    "validation": {
+      "n": 23256,
+      "events": [
+        "hurricane-matthew",
+        "socal-fire"
+      ],
+      "scenes": 600,
+      "counts": {
+        "no-damage": 11153,
+        "minor-damage": 6631,
+        "major-damage": 1996,
+        "destroyed": 3476
+      },
+      "share": {
+        "no-damage": 0.4796,
+        "minor-damage": 0.2851,
+        "major-damage": 0.0858,
+        "destroyed": 0.1495
+      }
+    },
+    "test": {
+      "n": 23407,
+      "events": [
+        "guatemala-volcano",
+        "hurricane-harvey"
+      ],
+      "scenes": 314,
+      "counts": {
+        "no-damage": 12062,
+        "minor-damage": 2672,
+        "major-damage": 8247,
+        "destroyed": 426
+      },
+      "share": {
+        "no-damage": 0.5153,
+        "minor-damage": 0.1142,
+        "major-damage": 0.3523,
+        "destroyed": 0.0182
+      }
+    }
+  },
+  "test_by_event": {
+    "guatemala-volcano": {
+      "n": 682,
+      "events": [
+        "guatemala-volcano"
+      ],
+      "scenes": 17,
+      "counts": {
+        "no-damage": 639,
+        "minor-damage": 9,
+        "major-damage": 9,
+        "destroyed": 25
+      },
+      "share": {
+        "no-damage": 0.937,
+        "minor-damage": 0.0132,
+        "major-damage": 0.0132,
+        "destroyed": 0.0367
+      }
+    },
+    "hurricane-harvey": {
+      "n": 22725,
+      "events": [
+        "hurricane-harvey"
+      ],
+      "scenes": 297,
+      "counts": {
+        "no-damage": 11423,
+        "minor-damage": 2663,
+        "major-damage": 8238,
+        "destroyed": 401
+      },
+      "share": {
+        "no-damage": 0.5027,
+        "minor-damage": 0.1172,
+        "major-damage": 0.3625,
+        "destroyed": 0.0176
+      }
+    }
+  },
+  "leakage_overlap": {
+    "train-validation": {
+      "events": 0,
+      "scenes": 0,
+      "buildings": 0
+    },
+    "test-train": {
+      "events": 0,
+      "scenes": 0,
+      "buildings": 0
+    },
+    "test-validation": {
+      "events": 0,
+      "scenes": 0,
+      "buildings": 0
+    }
+  },
+  "data_quality": {
+    "indexed_buildings": 159794,
+    "duplicate_scene_uid": 0,
+    "uid_in_multiple_scenes": 0,
+    "crop_side_at_min": 32906,
+    "crop_side_at_max": 243,
+    "min_crop": 32,
+    "max_crop": 384,
+    "tiny_buildings_lt10px": 2796,
+    "median_longest_side_px": 36.96463354728361,
+    "crops_touching_image_edge": 24562
+  },
+  "event_class_counts": {
+    "guatemala-volcano": {
+      "no-damage": 639,
+      "minor-damage": 9,
+      "major-damage": 9,
+      "destroyed": 25,
+      "total": 682
+    },
+    "hurricane-florence": {
+      "no-damage": 4689,
+      "minor-damage": 132,
+      "major-damage": 1245,
+      "destroyed": 54,
+      "total": 6120
+    },
+    "hurricane-harvey": {
+      "no-damage": 11423,
+      "minor-damage": 2663,
+      "major-damage": 8238,
+      "destroyed": 401,
+      "total": 22725
+    },
+    "hurricane-matthew": {
+      "no-damage": 2515,
+      "minor-damage": 6548,
+      "major-damage": 1945,
+      "destroyed": 2147,
+      "total": 13155
+    },
+    "hurricane-michael": {
+      "no-damage": 14588,
+      "minor-damage": 5207,
+      "major-damage": 1902,
+      "destroyed": 757,
+      "total": 22454
+    },
+    "mexico-earthquake": {
+      "no-damage": 32066,
+      "minor-damage": 110,
+      "major-damage": 18,
+      "destroyed": 2,
+      "total": 32196
+    },
+    "midwest-flooding": {
+      "no-damage": 8128,
+      "minor-damage": 149,
+      "major-damage": 119,
+      "destroyed": 75,
+      "total": 8471
+    },
+    "palu-tsunami": {
+      "no-damage": 25455,
+      "minor-damage": 1,
+      "major-damage": 571,
+      "destroyed": 4966,
+      "total": 30993
+    },
+    "santa-rosa-wildfire": {
+      "no-damage": 9285,
+      "minor-damage": 78,
+      "major-damage": 63,
+      "destroyed": 3471,
+      "total": 12897
+    },
+    "socal-fire": {
+      "no-damage": 8638,
+      "minor-damage": 83,
+      "major-damage": 51,
+      "destroyed": 1329,
+      "total": 10101
+    },
+    "ALL": {
+      "no-damage": 117426,
+      "minor-damage": 14980,
+      "major-damage": 14161,
+      "destroyed": 13227,
+      "total": 159794
+    }
+  },
+  "tensor_check": {
+    "pre_shape": [
+      64,
+      3,
+      128,
+      128
+    ],
+    "post_shape": [
+      64,
+      3,
+      128,
+      128
+    ],
+    "dtype": "torch.float32",
+    "labels_unique": [
+      0,
+      1,
+      3
+    ],
+    "cache_dtype": "uint8",
+    "cache_shape_per_building": [
+      2,
+      128,
+      128,
+      3
+    ],
+    "cache_min": 0,
+    "cache_max": 255,
+    "normalised_channel_mean": [
+      -0.397,
+      -0.297,
+      -0.354
+    ],
+    "normalised_channel_std": [
+      0.749,
+      0.715,
+      0.705
+    ],
+    "pre_post_mean_abs_diff": 0.459
+  },
+  "initial_loss": {
+    "expected_ln4": 1.3863,
+    "small_cnn_post": 1.3965,
+    "resnet18_post": 1.4067,
+    "resnet18_pair_concat": 1.4379,
+    "resnet18_pair_absdiff": 1.4637,
+    "resnet18_pair_concat_absdiff": 1.3619
+  },
+  "overfit_tiny_batch": {
+    "n": 64,
+    "steps": 150,
+    "lr": 0.0001,
+    "loss_first": 1.3602,
+    "loss_last": 0.0008,
+    "train_accuracy_eval_mode": 1.0
+  },
+  "metric_check": {
+    "max_abs_diff_macro_f1_and_mae_vs_sklearn": 0.0,
+    "max_abs_diff_ece_vs_independent": 0.0,
+    "comparisons": 75
+  },
+  "metrics_mean_sd": {
+    "validation|small_cnn_post": {
+      "macro_f1_mean": 0.3216,
+      "macro_f1_std": 0.0301,
+      "severity_mae_mean": 1.0196,
+      "severity_mae_std": 0.0676,
+      "ece_mean": 0.0905,
+      "ece_std": 0.0135,
+      "balanced_accuracy_mean": 0.3295,
+      "balanced_accuracy_std": 0.0381,
+      "accuracy_mean": 0.4286,
+      "accuracy_std": 0.049,
+      "recall_none_mean": 0.5976,
+      "recall_none_std": 0.0866,
+      "recall_minor_mean": 0.2893,
+      "recall_minor_std": 0.0295,
+      "recall_major_mean": 0.0767,
+      "recall_major_std": 0.0207,
+      "recall_destroyed_mean": 0.3543,
+      "recall_destroyed_std": 0.106
+    },
+    "test|small_cnn_post": {
+      "macro_f1_mean": 0.216,
+      "macro_f1_std": 0.0214,
+      "severity_mae_mean": 1.0226,
+      "severity_mae_std": 0.0505,
+      "ece_mean": 0.1277,
+      "ece_std": 0.0342,
+      "balanced_accuracy_mean": 0.261,
+      "balanced_accuracy_std": 0.0174,
+      "accuracy_mean": 0.4288,
+      "accuracy_std": 0.02,
+      "recall_none_mean": 0.762,
+      "recall_none_std": 0.017,
+      "recall_minor_mean": 0.0329,
+      "recall_minor_std": 0.0166,
+      "recall_major_mean": 0.0834,
+      "recall_major_std": 0.0483,
+      "recall_destroyed_mean": 0.1659,
+      "recall_destroyed_std": 0.0241
+    },
+    "validation|resnet18_post": {
+      "macro_f1_mean": 0.4351,
+      "macro_f1_std": 0.0063,
+      "severity_mae_mean": 0.636,
+      "severity_mae_std": 0.017,
+      "ece_mean": 0.1867,
+      "ece_std": 0.0314,
+      "balanced_accuracy_mean": 0.4483,
+      "balanced_accuracy_std": 0.0152,
+      "accuracy_mean": 0.5628,
+      "accuracy_std": 0.0139,
+      "recall_none_mean": 0.8194,
+      "recall_none_std": 0.0426,
+      "recall_minor_mean": 0.2468,
+      "recall_minor_std": 0.0608,
+      "recall_major_mean": 0.1446,
+      "recall_major_std": 0.0691,
+      "recall_destroyed_mean": 0.5823,
+      "recall_destroyed_std": 0.1113
+    },
+    "test|resnet18_post": {
+      "macro_f1_mean": 0.2206,
+      "macro_f1_std": 0.0141,
+      "severity_mae_mean": 0.9079,
+      "severity_mae_std": 0.0246,
+      "ece_mean": 0.4053,
+      "ece_std": 0.0107,
+      "balanced_accuracy_mean": 0.2818,
+      "balanced_accuracy_std": 0.0076,
+      "accuracy_mean": 0.481,
+      "accuracy_std": 0.0135,
+      "recall_none_mean": 0.9125,
+      "recall_none_std": 0.0267,
+      "recall_minor_mean": 0.0266,
+      "recall_minor_std": 0.0083,
+      "recall_major_mean": 0.0129,
+      "recall_major_std": 0.0042,
+      "recall_destroyed_mean": 0.1753,
+      "recall_destroyed_std": 0.0297
+    },
+    "validation|resnet18_pair_concat": {
+      "macro_f1_mean": 0.4456,
+      "macro_f1_std": 0.0086,
+      "severity_mae_mean": 0.6528,
+      "severity_mae_std": 0.0454,
+      "ece_mean": 0.1125,
+      "ece_std": 0.048,
+      "balanced_accuracy_mean": 0.4733,
+      "balanced_accuracy_std": 0.0122,
+      "accuracy_mean": 0.5593,
+      "accuracy_std": 0.0149,
+      "recall_none_mean": 0.7726,
+      "recall_none_std": 0.0391,
+      "recall_minor_mean": 0.2373,
+      "recall_minor_std": 0.0529,
+      "recall_major_mean": 0.1713,
+      "recall_major_std": 0.0494,
+      "recall_destroyed_mean": 0.7119,
+      "recall_destroyed_std": 0.0896
+    },
+    "test|resnet18_pair_concat": {
+      "macro_f1_mean": 0.2362,
+      "macro_f1_std": 0.0082,
+      "severity_mae_mean": 0.8833,
+      "severity_mae_std": 0.0106,
+      "ece_mean": 0.3387,
+      "ece_std": 0.046,
+      "balanced_accuracy_mean": 0.2878,
+      "balanced_accuracy_std": 0.0031,
+      "accuracy_mean": 0.4982,
+      "accuracy_std": 0.0059,
+      "recall_none_mean": 0.933,
+      "recall_none_std": 0.0166,
+      "recall_minor_mean": 0.0146,
+      "recall_minor_std": 0.0063,
+      "recall_major_mean": 0.0361,
+      "recall_major_std": 0.0096,
+      "recall_destroyed_mean": 0.1674,
+      "recall_destroyed_std": 0.0191
+    },
+    "validation|resnet18_pair_absdiff": {
+      "macro_f1_mean": 0.4587,
+      "macro_f1_std": 0.0041,
+      "severity_mae_mean": 0.5888,
+      "severity_mae_std": 0.0125,
+      "ece_mean": 0.1604,
+      "ece_std": 0.031,
+      "balanced_accuracy_mean": 0.4674,
+      "balanced_accuracy_std": 0.0039,
+      "accuracy_mean": 0.5881,
+      "accuracy_std": 0.0093,
+      "recall_none_mean": 0.8622,
+      "recall_none_std": 0.0279,
+      "recall_minor_mean": 0.2465,
+      "recall_minor_std": 0.0253,
+      "recall_major_mean": 0.148,
+      "recall_major_std": 0.0253,
+      "recall_destroyed_mean": 0.6131,
+      "recall_destroyed_std": 0.0367
+    },
+    "test|resnet18_pair_absdiff": {
+      "macro_f1_mean": 0.2297,
+      "macro_f1_std": 0.005,
+      "severity_mae_mean": 0.8773,
+      "severity_mae_std": 0.0036,
+      "ece_mean": 0.3974,
+      "ece_std": 0.0163,
+      "balanced_accuracy_mean": 0.2794,
+      "balanced_accuracy_std": 0.0075,
+      "accuracy_mean": 0.4975,
+      "accuracy_std": 0.006,
+      "recall_none_mean": 0.9444,
+      "recall_none_std": 0.0159,
+      "recall_minor_mean": 0.0254,
+      "recall_minor_std": 0.0149,
+      "recall_major_mean": 0.0157,
+      "recall_major_std": 0.0025,
+      "recall_destroyed_mean": 0.1322,
+      "recall_destroyed_std": 0.0313
+    },
+    "validation|resnet18_pair_concat_absdiff": {
+      "macro_f1_mean": 0.4489,
+      "macro_f1_std": 0.0135,
+      "severity_mae_mean": 0.5957,
+      "severity_mae_std": 0.0208,
+      "ece_mean": 0.1543,
+      "ece_std": 0.029,
+      "balanced_accuracy_mean": 0.4625,
+      "balanced_accuracy_std": 0.0006,
+      "accuracy_mean": 0.574,
+      "accuracy_std": 0.0075,
+      "recall_none_mean": 0.8492,
+      "recall_none_std": 0.024,
+      "recall_minor_mean": 0.2042,
+      "recall_minor_std": 0.0475,
+      "recall_major_mean": 0.1663,
+      "recall_major_std": 0.0056,
+      "recall_destroyed_mean": 0.6303,
+      "recall_destroyed_std": 0.0437
+    },
+    "test|resnet18_pair_concat_absdiff": {
+      "macro_f1_mean": 0.2397,
+      "macro_f1_std": 0.0046,
+      "severity_mae_mean": 0.866,
+      "severity_mae_std": 0.0037,
+      "ece_mean": 0.3904,
+      "ece_std": 0.0232,
+      "balanced_accuracy_mean": 0.2888,
+      "balanced_accuracy_std": 0.0062,
+      "accuracy_mean": 0.5066,
+      "accuracy_std": 0.0015,
+      "recall_none_mean": 0.9587,
+      "recall_none_std": 0.0032,
+      "recall_minor_mean": 0.0181,
+      "recall_minor_std": 0.0051,
+      "recall_major_mean": 0.0217,
+      "recall_major_std": 0.003,
+      "recall_destroyed_mean": 0.1565,
+      "recall_destroyed_std": 0.0212
+    }
+  },
+  "trivial": {
+    "validation": {
+      "always_no_damage_macro_f1": 0.1620651573716179,
+      "always_no_damage_accuracy": 0.4795751633986928,
+      "always_no_damage_mae": 0.9051857585139319,
+      "prior_random_macro_f1": 0.21646500913578975,
+      "prior_random_mae": 1.008513931888545
+    },
+    "test": {
+      "always_no_damage_macro_f1": 0.17003580591502437,
+      "always_no_damage_accuracy": 0.5153159311317127,
+      "always_no_damage_mae": 0.8734139360020506,
+      "prior_random_macro_f1": 0.1997624951570357,
+      "prior_random_mae": 0.9847908745247148
+    },
+    "test_harvey_always_no_damage_accuracy": 0.5026622662266227
+  },
+  "model_costs": [
+    {
+      "model": "small_cnn_post",
+      "trainable_parameters": 94212,
+      "batch_size": 64,
+      "inference_ms_per_building": 0.20741695311699004,
+      "mean_train_minutes": 22.472321725555556
+    },
+    {
+      "model": "resnet18_post",
+      "trainable_parameters": 11308868,
+      "batch_size": 64,
+      "inference_ms_per_building": 0.035435312520348816,
+      "mean_train_minutes": 24.734285341111047
+    },
+    {
+      "model": "resnet18_pair_concat",
+      "trainable_parameters": 11439940,
+      "batch_size": 64,
+      "inference_ms_per_building": 0.046622187528555514,
+      "mean_train_minutes": 27.038603766110867
+    },
+    {
+      "model": "resnet18_pair_absdiff",
+      "trainable_parameters": 11439940,
+      "batch_size": 64,
+      "inference_ms_per_building": 0.04601554687724274,
+      "mean_train_minutes": 27.042352873333016
+    },
+    {
+      "model": "resnet18_pair_concat_absdiff",
+      "trainable_parameters": 11571012,
+      "batch_size": 64,
+      "inference_ms_per_building": 0.044379531254890026,
+      "mean_train_minutes": 27.107151071666483
+    }
+  ],
+  "train_minutes_per_run": {
+    "resnet18_pair_absdiff": 27.0,
+    "resnet18_pair_concat": 27.0,
+    "resnet18_pair_concat_absdiff": 27.1,
+    "resnet18_post": 24.7,
+    "small_cnn_post": 22.5
+  },
+  "train_gpu_hours_total_v1": 6.42,
+  "train_gpu_hours_total_v2": 6.47,
+  "best_epochs": {
+    "resnet18_pair_absdiff|42": 11,
+    "resnet18_pair_absdiff|123": 2,
+    "resnet18_pair_absdiff|2026": 10,
+    "resnet18_pair_concat|42": 1,
+    "resnet18_pair_concat|123": 8,
+    "resnet18_pair_concat|2026": 10,
+    "resnet18_pair_concat_absdiff|42": 9,
+    "resnet18_pair_concat_absdiff|123": 2,
+    "resnet18_pair_concat_absdiff|2026": 10,
+    "resnet18_post|42": 11,
+    "resnet18_post|123": 2,
+    "resnet18_post|2026": 12,
+    "small_cnn_post|42": 10,
+    "small_cnn_post|123": 12,
+    "small_cnn_post|2026": 12
+  },
+  "team_error_structure": {
+    "adjacent_share_of_errors": 0.285,
+    "mean_conf_errors": 0.88,
+    "mean_conf_correct": 0.91
+  },
+  "examples": [
+    {
+      "panel": "a",
+      "split": "validation",
+      "event": "socal-fire",
+      "true": "destroyed",
+      "pred": "destroyed",
+      "confidence": 0.99,
+      "scene": "socal-fire_00001088",
+      "candidates": 782
+    },
+    {
+      "panel": "b",
+      "split": "test",
+      "event": "hurricane-harvey",
+      "true": "none",
+      "pred": "none",
+      "confidence": 0.981,
+      "scene": "hurricane-harvey_00000367",
+      "candidates": 10746
+    },
+    {
+      "panel": "c",
+      "split": "test",
+      "event": "guatemala-volcano",
+      "true": "destroyed",
+      "pred": "destroyed",
+      "confidence": 0.324,
+      "scene": "guatemala-volcano_00000025",
+      "candidates": 5
+    },
+    {
+      "panel": "d",
+      "split": "test",
+      "event": "hurricane-harvey",
+      "true": "destroyed",
+      "pred": "destroyed",
+      "confidence": 0.906,
+      "scene": "hurricane-harvey_00000275",
+      "candidates": 40
+    },
+    {
+      "panel": "e",
+      "split": "test",
+      "event": "hurricane-harvey",
+      "true": "major",
+      "pred": "none",
+      "confidence": 0.986,
+      "scene": "hurricane-harvey_00000159",
+      "candidates": 7721
+    },
+    {
+      "panel": "f",
+      "split": "test",
+      "event": "hurricane-harvey",
+      "true": "minor",
+      "pred": "none",
+      "confidence": 0.997,
+      "scene": "hurricane-harvey_00000006",
+      "candidates": 2519
+    },
+    {
+      "panel": "g",
+      "split": "test",
+      "event": "hurricane-harvey",
+      "true": "destroyed",
+      "pred": "none",
+      "confidence": 0.971,
+      "scene": "hurricane-harvey_00000099",
+      "candidates": 322
+    },
+    {
+      "panel": "h",
+      "split": "test",
+      "event": "guatemala-volcano",
+      "true": "minor",
+      "pred": "major",
+      "confidence": 0.361,
+      "scene": "guatemala-volcano_00000001",
+      "candidates": 3
+    }
+  ]
+}
