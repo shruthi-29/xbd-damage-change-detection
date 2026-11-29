@@ -1,0 +1,6 @@
+checkpoint,tensors,unequal_tensors,max_abs_weight_diff
+small_cnn_post_seed42.pt,23,0,0.0
+resnet18_post_seed42.pt,124,0,0.0
+resnet18_pair_concat_seed42.pt,124,0,0.0
+resnet18_pair_absdiff_seed42.pt,124,0,0.0
+resnet18_pair_concat_absdiff_seed42.pt,124,0,0.0

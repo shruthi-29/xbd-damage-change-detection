@@ -31,7 +31,8 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   ├── posthoc_A/                              follow-up A outputs
 │   └── recipe_v2/                              follow-up B outputs
 ├── reports/
-│   └── progress_report/                        progress report (PDF, HTML source, figures, evidence)
+│   ├── progress_report/                        progress report (PDF, HTML source, figures, evidence)
+│   └── reproducibility/                        E13 fresh-environment rerun: record, scripts, comparison
 └── data/                                       dataset, not in the repository (see below)
 ```
 
@@ -44,7 +45,9 @@ Follow-ups A and B were decided **after** the main test evaluation. They are rep
 3. From `notebooks/`, run `00_pipeline.ipynb` with `SMOKE_TEST = True` to check the pipeline, then with `SMOKE_TEST = False` for the full run (about 7 GPU-hours on an RTX 4090; the crop cache needs about 15 GB of disk). The archive is extracted to `data/xbd_extracted/`. Smoke-test outputs go to `xbd_results_smoke/` and full-run outputs to `xbd_results/`, so a smoke test cannot overwrite the main results. To keep the committed results untouched while reproducing, point the full run elsewhere with the `XBD_OUTPUT_DIR` environment variable.
 4. Follow-ups: run `03_followup_A_posthoc.ipynb` (minutes; uses the main-run checkpoints) and `04_followup_B_recipe_v2.ipynb` (about 7 GPU-hours), also from `notebooks/`.
 
-Checkpoints (`*.pt`, about 1.3 GB) are not in the repository. Their SHA-256 checksums are listed in `xbd_results/checkpoint_sha256.csv`, so retrained or shared checkpoints can be verified.
+Checkpoints (`*.pt`, about 1.3 GB) are not in the repository. Their SHA-256 checksums are listed in `xbd_results/checkpoint_sha256.csv`, so retrained or shared checkpoints can be verified. A retrained checkpoint can have identical weights but a different hash, because each file also stores its wall-clock training time. Compare tensors, as `reports/reproducibility/compare_e13.py` does.
+
+**Reproducibility check (E13).** We cloned the repository into a new folder, created a new environment, and retrained seed 42 for all five models. The test and validation metrics matched the logged run exactly (Δ = 0) and the weights were identical. The record is in `reports/reproducibility/`.
 
 ## Rebuilding the progress report
 

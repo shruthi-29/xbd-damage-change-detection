@@ -244,12 +244,12 @@ body.push(table([800, 4400, 3700, 1900], [
   ["E10", "Size- and padding-stratified validation analysis", "F4", "{plan|planned}"],
   ["E11", "Blind visibility audit of 100 Harvey damaged pairs", "F1", "{plan|planned}"],
   ["E12", "LOEO over 8 development events: post-only vs team model, 1 seed per fold", "F2, F3; does H1 hold beyond one test event?", "{plan|planned}"],
-  ["E13", "Fresh-environment rerun: smoke test (own output folder) + one full seed; log hardware, packages, commands, outputs; tolerance |Δ macro-F1| ≤ 0.01", "Do results reproduce from the documented code?", "{plan|planned}"],
+  ["E13", "Fresh-environment rerun (clean clone, new venv): smoke test (own output folder) + one full seed; tolerance |Δ macro-F1| ≤ 0.01. Result: Δ = 0 for all 5 models, identical weights", "Do results reproduce from the documented code?", "{done|done, passed}"],
 ]));
 body.push(gap());
 body.push(PJ([
   "**Variability.** All trained comparisons use 3 seeds (mean, SD, t-based CI, per-seed paired bootstrap). For E12, LOEO uses one seed per fold; the 8 folds supply variability across events (proposed alternative for instructor review).",
-  "**Compute.** Hardware: 1 × RTX 4090 (24 GB), Ryzen 9 7950X, 128 GB RAM. Used: main run 6.4 GPU-h training (6.7 h wall-clock with evaluation); follow-up B 6.5 GPU-h (6.7 h); follow-up A < 10 min. Remaining: E12 ≈ 16 runs × 27 min ≈ 7.5 h; E13 ≈ 2 h (one seed, 5 models); E10–E11 CPU/manual. Total ≈ 10 GPU-h; cumulative ≈ 23 GPU-h, within the proposal's 22–45 GPU-h.",
+  "**Compute.** Hardware: 1 × RTX 4090 (24 GB), Ryzen 9 7950X, 128 GB RAM. Used: main run 6.4 GPU-h training (6.7 h wall-clock with evaluation); follow-up B 6.5 GPU-h (6.7 h); follow-up A < 10 min; E13 2.1 h. Remaining: E12 ≈ 16 runs × 27 min ≈ 7.5 GPU-h; E10–E11 CPU/manual. Cumulative ≈ 23 GPU-h, within the proposal's 22–45 GPU-h.",
 ]));
 body.push(table([3672, 7128], [
   ["Risk", "Mitigation / fallback"],
@@ -259,7 +259,7 @@ body.push(table([3672, 7128], [
 ]));
 body.push(gap());
 body.push(PJ([
-  "**Timeline** (proposal weeks; now week 5). Wk 5 (Nov 23–29): main run, follow-ups A/B, this report ✔. Wk 6 (Nov 30–Dec 6): E10, E11, start E12. Wk 7 (Dec 7–13): finish E12; **reproducibility checkpoint** (E13). Wk 8 (Dec 14–20): final analysis, report and presentation; **final submission**.",
+  "**Timeline** (proposal weeks; now week 5). Wk 5 (Nov 23–29): main run, follow-ups A/B, **reproducibility checkpoint** (E13), this report ✔. Wk 6 (Nov 30–Dec 6): E10, E11, start E12. Wk 7 (Dec 7–13): finish E12. Wk 8 (Dec 14–20): final analysis, report and presentation; **final submission**.",
   "**MVP vs stretch.** The minimum viable project and the original stretch goals (Siamese uncertainty model, corruption robustness) are complete; E12 is a new stretch goal. On schedule; no scope reduction needed.",
 ]));
 
@@ -267,7 +267,7 @@ body.push(H2("6. Team Status"));
 body.push(table([2050, 4650, 2250, 1850], [
   ["Member", "Completed", "Next", "Reviewed by"],
   ["Denisha Tank", "Dataset audit, annotation parsing and building index, polygon crop cache, label-count event split and leakage checks.", "E10 stratified analysis; E11 audit.", "Kavan Siddesh"],
-  ["Shruthi Thirukumaran", "Post-only and fusion baselines, training pipeline (class weights, AMP, config-checked checkpoints/resume), full 15-run training, follow-up B retraining.", "E12 LOEO runs; E13 reproducibility.", "Akashkumar Senthilkumar"],
+  ["Shruthi Thirukumaran", "Post-only and fusion baselines, training pipeline (class weights, AMP, config-checked checkpoints/resume), full 15-run training, follow-up B retraining, E13 reproducibility rerun.", "E12 LOEO runs.", "Akashkumar Senthilkumar"],
   ["Kavan Siddesh", "Siamese change model, feature-difference ablation model, comparison/ablation analysis, ordinal loss term (B).", "E12 analysis; H1 write-up.", "Denisha Tank"],
   ["Akashkumar Senthilkumar", "MC dropout, calibration and risk–coverage, corruption suite, metrics and scene bootstrap, follow-up A.", "E11 audit.", "Shruthi Thirukumaran"],
 ]));
