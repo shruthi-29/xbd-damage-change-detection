@@ -20,16 +20,22 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   ├── 01_smoke_test.ipynb                     end-to-end smoke test on capped subsets
 │   ├── 02_main_experiment.ipynb                main experiment, executed: 5 models × 3 seeds, main-run test evaluation
 │   ├── 03_followup_A_posthoc.ipynb             follow-up A (post-hoc): temperature scaling, class offsets, seed ensembles
-│   └── 04_followup_B_recipe_v2.ipynb           follow-up B (post-hoc): combined training-recipe comparison
+│   ├── 04_followup_B_recipe_v2.ipynb           follow-up B (post-hoc): combined training-recipe comparison
+│   ├── 05_e10_size_padding.ipynb               E10: validation results by building size and crop padding
+│   └── 06_e12_loeo.ipynb                       E12: leave-one-event-out over the 8 development events
 ├── scripts/
 │   ├── build_notebook.py                       generates 00_pipeline.ipynb
 │   ├── build_followup_A.py                     generates 03_followup_A_posthoc.ipynb
 │   ├── build_followup_B.py                     generates 04_followup_B_recipe_v2.ipynb
+│   ├── build_e10_size_padding.py               generates 05_e10_size_padding.ipynb (conclusions from e10_conclusions.md)
+│   ├── build_e12_loeo.py                       generates 06_e12_loeo.ipynb (conclusions from e12_conclusions.md)
 │   ├── make_evidence.py                        sanity checks and figures for the progress report
 │   └── build_report_docx.js                    Word version of the progress report
 ├── xbd_results/                                split, result tables (CSV), run configuration
 │   ├── posthoc_A/                              follow-up A outputs
-│   └── recipe_v2/                              follow-up B outputs
+│   ├── recipe_v2/                              follow-up B outputs
+│   ├── e10_size_padding/                       E10 outputs
+│   └── loeo/                                   E12 outputs
 ├── reports/
 │   ├── progress_report/                        progress report (PDF, HTML source, figures, evidence)
 │   └── reproducibility/                        E13 fresh-environment rerun: record, scripts, comparison
@@ -44,6 +50,7 @@ Follow-ups A and B were decided **after** the main test evaluation. They are rep
 2. Create the environment with Python 3.13: install PyTorch with CUDA (`pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128`), then `pip install -r requirements.txt`.
 3. From `notebooks/`, run `00_pipeline.ipynb` with `SMOKE_TEST = True` to check the pipeline, then with `SMOKE_TEST = False` for the full run (about 7 GPU-hours on an RTX 4090; the crop cache needs about 15 GB of disk). The archive is extracted to `data/xbd_extracted/`. Smoke-test outputs go to `xbd_results_smoke/` and full-run outputs to `xbd_results/`, so a smoke test cannot overwrite the main results. To keep the committed results untouched while reproducing, point the full run elsewhere with the `XBD_OUTPUT_DIR` environment variable.
 4. Follow-ups: run `03_followup_A_posthoc.ipynb` (minutes; uses the main-run checkpoints) and `04_followup_B_recipe_v2.ipynb` (about 7 GPU-hours), also from `notebooks/`.
+5. Development-event analyses: `05_e10_size_padding.ipynb` (about 5 minutes; uses the main-run checkpoints on the validation events) and `06_e12_loeo.ipynb` (about 6 GPU-hours; 8 folds × 2 models, resumable). Neither uses the test events.
 
 Checkpoints (`*.pt`, about 1.3 GB) are not in the repository. Their SHA-256 checksums are listed in `xbd_results/checkpoint_sha256.csv`, so retrained or shared checkpoints can be verified. A retrained checkpoint can have identical weights but a different hash, because each file also stores its wall-clock training time. Compare tensors, as `reports/reproducibility/compare_e13.py` does.
 
@@ -83,7 +90,9 @@ Not in the repository: the dataset, crop caches (`*.npy`), model checkpoints (`*
 
 Validation macro-F1 is about 0.43–0.46. Hurricane-harvey contributes 97.1% of the test buildings, so pooled test results are essentially Harvey's, and every model predicts "no damage" for 84–97% of Harvey's minor and major buildings. That many of these roofs look intact in RGB imagery is a plausible explanation, not yet verified.
 
-**What the results support.** H1 is mixed and, as stated, not supported: the team model beats post-only ResNet-18 but not simple [pre, post] concatenation on macro-F1. Adding the difference term to concatenation lowers severity MAE in all three seeds but does not change macro-F1. H2 has limited support: uncertainty flags errors only weakly, MC dropout adds nothing over softmax, and the validation abstention threshold did not transfer to the test events. Three seeds measure training variability, not generalisation across disasters. Per-event and equal-event results are in §14 of `notebooks/02_main_experiment.ipynb`; the full analysis is in `reports/progress_report/`.
+**What the results support.** H1 is mixed and, as stated, not supported: the team model beats post-only ResNet-18 but not simple [pre, post] concatenation on macro-F1. Adding the difference term to concatenation lowers severity MAE in all three seeds but does not change macro-F1. H2 has limited support: uncertainty flags errors only weakly, MC dropout adds nothing over softmax, and the validation abstention threshold did not transfer to the test events. Three seeds measure training variability, not generalisation across disasters.
+
+**Beyond the test events.** In leave-one-event-out over the 8 development events (E12), the team model beats post-only ResNet-18 on 6 of 8 held-out events: mean Δ macro-F1 +0.011, 95% CI −0.004 to +0.025, and lower severity MAE in 6 of 8. By the rule fixed in advance this is mixed evidence: the direction is consistent, but the gain is not established. The gain disappears on the two held-out flood events, and major damage is poorly recognised on most hurricanes, not only on Harvey. Building size and crop padding (E10) do not explain the failures; the pooled gaps reverse or shrink within each validation event. Details are in notebooks 05 and 06. Per-event and equal-event results are in §14 of `notebooks/02_main_experiment.ipynb`; the full analysis is in `reports/progress_report/`.
 
 ## Data licence
 

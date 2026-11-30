@@ -1,0 +1,7 @@
+,runs,runs_low_stratum_worse,mean_gap_high_minus_low
+size_quartile (pooled),12.0,12.0,0.07828790474218168
+size_quartile within hurricane-matthew,12.0,0.0,-0.07992275911947977
+size_quartile within socal-fire,12.0,12.0,0.11460942930995716
+padded (pooled),12.0,12.0,0.026111580569056474
+padded within hurricane-matthew,12.0,12.0,0.054406630420070136
+padded within socal-fire,12.0,8.0,0.005105789332313228

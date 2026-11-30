@@ -1,0 +1,16 @@
+,value
+folds,8.0
+equal_event_mean_macro_f1_post,0.3063673954287539
+equal_event_mean_macro_f1_team,0.31697289902166803
+equal_event_mean_delta_macro_f1,0.010605503592914196
+"delta_ci_low (t, over folds)",-0.004231419983130343
+"delta_ci_high (t, over folds)",0.025442427168958733
+folds_team_better,6.0
+folds_ci_above_zero,3.0
+folds_ci_below_zero,0.0
+sign_test_p_two_sided,0.2890625
+equal_event_mean_delta_severity_mae,-0.07621689892441678
+pooled_macro_f1_post (building-weighted),0.3426580510238774
+pooled_macro_f1_team (building-weighted),0.37100477032908374
+pooled_severity_mae_post,0.7567583420707252
+pooled_severity_mae_team,0.6255508222924472
