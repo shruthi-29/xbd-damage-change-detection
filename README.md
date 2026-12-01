@@ -13,9 +13,12 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 .
 ├── README.md
 ├── requirements.txt
+├── configs/                                    settings of each reported experiment (one JSON per experiment)
 ├── docs/
-│   └── DATA255_Team11_Project_Proposal.pdf     approved proposal
+│   ├── DATA255_Team11_Project_Proposal.pdf     approved proposal
+│   └── dataset_card.md                         dataset source, licence, counts, split, preprocessing, data audit, limits
 ├── notebooks/
+│   ├── 00a_dataset_access_check.ipynb          dataset access check from the proposal stage
 │   ├── 00_pipeline.ipynb                       full pipeline, unexecuted (SMOKE_TEST = True by default)
 │   ├── 01_smoke_test.ipynb                     end-to-end smoke test on capped subsets
 │   ├── 02_main_experiment.ipynb                main experiment, executed: 5 models × 3 seeds, main-run test evaluation
@@ -38,7 +41,7 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   └── loeo/                                   E12 outputs
 ├── reports/
 │   ├── progress_report/                        progress report (PDF, HTML source, figures, evidence)
-│   └── reproducibility/                        E13 fresh-environment rerun: record, scripts, comparison
+│   └── reproducibility/                        E13 fresh-environment rerun; checkpoint evaluation check
 └── data/                                       dataset, not in the repository (see below)
 ```
 
@@ -55,6 +58,8 @@ Follow-ups A and B were decided **after** the main test evaluation. They are rep
 Checkpoints (`*.pt`, about 1.3 GB) are not in the repository. Their SHA-256 checksums are listed in `xbd_results/checkpoint_sha256.csv`, so retrained or shared checkpoints can be verified. A retrained checkpoint can have identical weights but a different hash, because each file also stores its wall-clock training time. Compare tensors, as `reports/reproducibility/compare_e13.py` does.
 
 **Reproducibility check (E13).** We cloned the repository into a new folder, created a new environment, and retrained seed 42 for all five models. The test and validation metrics matched the logged run exactly (Δ = 0) and the weights were identical. The record is in `reports/reproducibility/`.
+
+**Re-evaluating checkpoints without retraining.** Copy the main-run checkpoints into `xbd_results/` and run `python reports/reproducibility/evaluate_checkpoints.py` from the repository root. It evaluates every checkpoint it finds on the validation and test events and compares macro-F1 and severity MAE with the logged values, writing `reports/reproducibility/cross_member_check.csv`.
 
 ## Rebuilding the progress report
 
@@ -93,6 +98,25 @@ Validation macro-F1 is about 0.43–0.46. Hurricane-harvey contributes 97.1% of 
 **What the results support.** H1 is mixed and, as stated, not supported: the team model beats post-only ResNet-18 but not simple [pre, post] concatenation on macro-F1. Adding the difference term to concatenation lowers severity MAE in all three seeds but does not change macro-F1. H2 has limited support: uncertainty flags errors only weakly, MC dropout adds nothing over softmax, and the validation abstention threshold did not transfer to the test events. Three seeds measure training variability, not generalisation across disasters.
 
 **Beyond the test events.** In leave-one-event-out over the 8 development events (E12), the team model beats post-only ResNet-18 on 6 of 8 held-out events: mean Δ macro-F1 +0.011, 95% CI −0.004 to +0.025, and lower severity MAE in 6 of 8. By the rule fixed in advance this is mixed evidence: the direction is consistent, but the gain is not established. The gain disappears on the two held-out flood events, and major damage is poorly recognised on most hurricanes, not only on Harvey. Building size and crop padding (E10) do not explain the failures; the pooled gaps reverse or shrink within each validation event. Details are in notebooks 05 and 06. Per-event and equal-event results are in §14 of `notebooks/02_main_experiment.ipynb`; the full analysis is in `reports/progress_report/`.
+
+## Contributions
+
+The team worked on a shared machine, so many commits were made from one account. Each member's work:
+
+| Member | Contributions |
+|---|---|
+| Akashkumar Senthilkumar | Dataset access check; MC dropout, calibration and risk–coverage analysis; corruption suite; metrics and scene bootstrap; follow-up A |
+| Denisha Tank | Dataset audit, annotation parsing and building index; polygon crop cache; label-count event split and leakage checks; dataset card |
+| Kavan Siddesh | Siamese change model and feature-difference ablation model; comparison and ablation analysis; ordinal loss term (follow-up B); experiment configurations |
+| Shruthi Thirukumaran | Post-only and fusion baselines; training pipeline (class weights, AMP, config-checked checkpoints and resume); full 15-run training; follow-up B retraining; E10 and E12 runs; E13 reproducibility rerun |
+
+## Reused code, models and data
+
+- **Data:** xBD / xView2 (Gupta et al., 2019), see below and `docs/dataset_card.md`.
+- **Pretrained model:** ResNet-18 (He et al., 2016) with torchvision's ImageNet weights (`ResNet18_Weights.DEFAULT`). The small CNN is trained from scratch.
+- **Libraries:** PyTorch and torchvision (model definitions, AdamW, mixed precision, cross-entropy), scikit-learn (precision/recall, QWK, AUROC), NumPy, pandas, SciPy, Pillow and matplotlib.
+- **Methods from the literature:** Monte Carlo dropout (Gal and Ghahramani, 2016) and temperature scaling (Guo et al., 2017); full references are in the progress report.
+- **Written by the team:** annotation parser and building index, event-split rule and leakage checks, crop cache, paired dataset and augmentation, small CNN, Siamese fusion heads, training loop, metrics (macro-F1, severity MAE, ECE), scene bootstrap, MC-dropout and risk–coverage analysis, corruption suite, and all follow-up and E10/E12 analyses.
 
 ## Data licence
 
