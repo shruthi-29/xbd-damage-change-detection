@@ -46,6 +46,7 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   ├── final_report/                           final report (IEEE LaTeX source and PDF, Word version, figures)
 │   ├── progress_report/                        progress report (PDF, HTML source, figures, evidence)
 │   ├── e11_audit/                              E11 ratings (one file per rater), sample key and results
+│   ├── gallery/                                interactive prediction gallery (one self-contained HTML page)
 │   └── reproducibility/                        E13 fresh-environment rerun; cross-member reproduction check
 └── data/                                       dataset, not in the repository (see below)
 ```
@@ -89,6 +90,10 @@ From the repository root:
 2. PDF, from the HTML source, with Chrome or Edge:
    `msedge --headless=new --no-pdf-header-footer --print-to-pdf=reports/progress_report/DATA255_Team11_Progress_Report.pdf reports/progress_report/progress_report.html`
 3. Word version: `npm install docx@9.5.1`, then `node scripts/build_report_docx.js`. Its text mirrors the HTML, so edit both together. Figure 1 is `reports/progress_report/figures/pipeline.png`, a rendering of the HTML's SVG diagram.
+
+### Prediction gallery
+
+`reports/gallery/prediction_gallery.html` opens in any browser. It shows before/after crops of 56 test buildings (8 per class from Harvey, 6 per class from Guatemala, seed 255) with the seed-42 prediction and class probabilities of all five models, filterable by event, true class, model and outcome. The sample is balanced by class, so the share correct on the page is not test accuracy; the page shows the test macro-F1 from `xbd_results/summary_across_seeds.csv`. To rebuild it (needs the extracted images in `data/xbd_extracted/`): `python scripts/make_prediction_gallery.py`.
 
 The interpretation of the main-run results (H1, H2, robustness, cost) is in §14 of `notebooks/02_main_experiment.ipynb` and in the progress report.
 

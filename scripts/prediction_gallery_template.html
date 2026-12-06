@@ -1,0 +1,197 @@
+<title>xBD Prediction Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a control bar (models with their real test scores, then filters) over a dense card grid of before/after pairs. */
+:root {
+  --bg: #F3F5F7;
+  --surface: #FFFFFF;
+  --ink: #17202B;
+  --ink-2: #4A5664;
+  --line: #D8DEE5;
+  --accent: #1F5FA8;
+  --accent-soft: #E3EDF8;
+  --bar-track: #E7EBF0;
+  --good: #1D7A46;
+  --good-soft: #E1F2E8;
+  --bad: #B42F2F;
+  --bad-soft: #F9E3E1;
+  --font-text: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+  --font-data: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F151C; --surface: #18212B; --ink: #E6EBF0; --ink-2: #A3B0BE; --line: #2C3844;
+    --accent: #7FB0EA; --accent-soft: #1C3350; --bar-track: #26313D;
+    --good: #6BCB93; --good-soft: #173526; --bad: #F08A80; --bad-soft: #3D1F1F;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F151C; --surface: #18212B; --ink: #E6EBF0; --ink-2: #A3B0BE; --line: #2C3844;
+  --accent: #7FB0EA; --accent-soft: #1C3350; --bar-track: #26313D;
+  --good: #6BCB93; --good-soft: #173526; --bad: #F08A80; --bad-soft: #3D1F1F;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-text);
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; margin: 0; }
+h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 6px; font-weight: 600; text-wrap: balance; }
+.intro { max-width: 72ch; color: var(--ink-2); margin: 0; }
+.label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; margin: 0 0 6px; }
+
+.models { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.model {
+  font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.model:hover { border-color: var(--accent); }
+.model:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.model[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.model .name { font-weight: 600; }
+.model .score { font: 13px var(--font-data); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+select { font: 15px var(--font-text); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 170px; }
+.status { margin: 0; color: var(--ink-2); }
+.status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card img { display: block; width: 100%; max-width: 100%; aspect-ratio: 404 / 200; height: auto; background: #000; }
+.body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.meta { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.meta .uid { font-family: var(--font-data); }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.truth { font-weight: 600; }
+.chip { font-size: 13px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.chip.ok { color: var(--good); background: var(--good-soft); }
+.chip.no { color: var(--bad); background: var(--bad-soft); }
+.probs { display: grid; grid-template-columns: 70px 1fr 44px; gap: 4px 8px; align-items: center; font-size: 13px; }
+.probs .cls { color: var(--ink-2); }
+.probs .cls.is-true { color: var(--ink); font-weight: 600; }
+.track { height: 8px; background: var(--bar-track); border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.probs .v { font-family: var(--font-data); text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.others { border-top: 1px solid var(--line); padding-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13px; }
+.others .m { color: var(--ink-2); }
+.others .r { font-family: var(--font-data); }
+.others .r.ok { color: var(--good); }
+.others .r.no { color: var(--bad); }
+.others .sel { color: var(--ink); font-weight: 600; }
+.empty { padding: 32px; text-align: center; color: var(--ink-2); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
+.notes { font-size: 13px; color: var(--ink-2); max-width: 90ch; display: flex; flex-direction: column; gap: 4px; }
+.notes p { margin: 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">DATA 255 · Team 11 · xBD held-out test events</p>
+    <h1>Prediction Gallery</h1>
+    <p class="intro">Before and after crops of __N__ test buildings from Hurricane Harvey and the Guatemala volcano, with each model’s prediction. Pick a model to see its class probabilities; every card also lists all five models.</p>
+  </header>
+
+  <section>
+    <p class="label">Model · test macro-F1, mean ± SD over 3 seeds</p>
+    <div class="models" id="models" role="group" aria-label="Model"></div>
+  </section>
+
+  <section class="filters" aria-label="Filters">
+    <label for="f-event">Event
+      <select id="f-event">
+        <option value="">Both events</option>
+        <option value="hurricane-harvey">Hurricane Harvey</option>
+        <option value="guatemala-volcano">Guatemala volcano</option>
+      </select>
+    </label>
+    <label for="f-label">True class
+      <select id="f-label"><option value="">All classes</option></select>
+    </label>
+    <label for="f-outcome">Selected model
+      <select id="f-outcome">
+        <option value="">Correct and wrong</option>
+        <option value="ok">Correct only</option>
+        <option value="no">Wrong only</option>
+      </select>
+    </label>
+  </section>
+
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+
+  <footer class="notes">
+    <p>The sample has equal counts per event and true class (__SAMPLE_NOTE__), so the share correct on this page is not test accuracy. Test macro-F1 above is computed on all 23,407 test buildings.</p>
+    <p>Predictions are from the seed-42 main-run checkpoints. Crops are shown at three times the building’s size for context; the models see 1.5 times, at 128 px. The yellow outline marks the building.</p>
+    <p>Imagery: xBD / xView2 Challenge, CC BY-NC-SA 4.0.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const SHORT = { "no-damage": "none", "minor-damage": "minor", "major-damage": "major", "destroyed": "destroyed" };
+const EVENT = { "hurricane-harvey": "Harvey", "guatemala-volcano": "Guatemala" };
+let model = "resnet18_pair_absdiff";
+
+const modelsEl = document.getElementById("models");
+DATA.models.forEach(m => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "model"; b.id = "m-" + m.key; b.dataset.key = m.key;
+  b.innerHTML = `<span class="name">${m.name}</span><span class="score">${m.f1.toFixed(3)} ± ${m.sd.toFixed(3)}</span>`;
+  b.addEventListener("click", () => { model = m.key; render(); });
+  modelsEl.appendChild(b);
+});
+const labelSel = document.getElementById("f-label");
+DATA.classes.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; labelSel.appendChild(o); });
+["f-event", "f-label", "f-outcome"].forEach(id => document.getElementById(id).addEventListener("change", render));
+
+function card(it) {
+  const p = it.preds[model];
+  const ok = p.pred === it.label;
+  const probs = DATA.classes.map((c, i) => `
+    <span class="cls${c === it.label ? " is-true" : ""}">${SHORT[c]}${c === it.label ? " ●" : ""}</span>
+    <span class="track"><span class="fill" style="width:${(p.p[i] * 100).toFixed(1)}%;display:block"></span></span>
+    <span class="v">${p.p[i].toFixed(2)}</span>`).join("");
+  const others = DATA.models.map(m => {
+    const q = it.preds[m.key], good = q.pred === it.label;
+    return `<span class="m${m.key === model ? " sel" : ""}">${m.name}</span>
+      <span class="r ${good ? "ok" : "no"}">${good ? "✓" : "✗"} ${SHORT[q.pred]} ${q.conf.toFixed(2)}</span>`;
+  }).join("");
+  return `<article class="card">
+    <img src="${it.img}" alt="Before and after satellite crops of a ${EVENT[it.event]} building labelled ${it.label}" loading="lazy">
+    <div class="body">
+      <div class="meta"><span>${EVENT[it.event]}</span><span class="uid">${it.id}</span></div>
+      <div class="verdict">
+        <span class="truth">True: ${SHORT[it.label]}</span>
+        <span>Predicted: <b>${SHORT[p.pred]}</b> (${p.conf.toFixed(2)})</span>
+        <span class="chip ${ok ? "ok" : "no"}">${ok ? "Correct" : "Wrong"}</span>
+      </div>
+      <div class="probs" aria-label="Class probabilities; ● marks the true class">${probs}</div>
+      <div class="others">${others}</div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  document.querySelectorAll(".model").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.key === model)));
+  const ev = document.getElementById("f-event").value;
+  const lb = document.getElementById("f-label").value;
+  const oc = document.getElementById("f-outcome").value;
+  const base = DATA.items.filter(it => (!ev || it.event === ev) && (!lb || it.label === lb));
+  const shown = base.filter(it => !oc || (oc === "ok") === (it.preds[model].pred === it.label));
+  const nOk = base.filter(it => it.preds[model].pred === it.label).length;
+  const name = DATA.models.find(m => m.key === model).name;
+  document.getElementById("status").innerHTML =
+    `Showing <b>${shown.length}</b> of ${DATA.items.length} buildings. ${name} is correct on <b>${nOk} of ${base.length}</b> buildings matching the event and class filters.`;
+  document.getElementById("grid").innerHTML = shown.length ? shown.map(card).join("")
+    : `<div class="empty">No buildings match these filters. Change the event, class or outcome filter.</div>`;
+}
+render();
+</script>
