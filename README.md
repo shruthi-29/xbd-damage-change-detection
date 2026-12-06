@@ -47,6 +47,7 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   ├── progress_report/                        progress report (PDF, HTML source, figures, evidence)
 │   ├── e11_audit/                              E11 ratings (one file per rater), sample key and results
 │   ├── gallery/                                interactive prediction gallery (one self-contained HTML page)
+│   ├── presentation/                           final presentation slides with speaker notes (PowerPoint)
 │   └── reproducibility/                        E13 fresh-environment rerun; cross-member reproduction check
 └── data/                                       dataset, not in the repository (see below)
 ```
@@ -147,4 +148,4 @@ Cross-reviews: Kavan reviewed Denisha's work, Akashkumar reviewed Shruthi's, Den
 
 ## Data licence
 
-The xBD / xView2 data is released under CC BY-NC-SA 4.0 (Gupta et al., 2019, arXiv:1911.09296). The dataset itself is not included. The example building crops in `reports/progress_report/figures/examples.png` and `reports/final_report/figures/`, the progress and final reports, and the E11 rating kit produced by `scripts/e11_make_audit_kit.py` are derived from xBD imagery and are shared under the same CC BY-NC-SA 4.0 licence, for non-commercial use with attribution to the xBD authors.
+The xBD / xView2 data is released under CC BY-NC-SA 4.0 (Gupta et al., 2019, arXiv:1911.09296). The dataset itself is not included. The example building crops in `reports/progress_report/figures/examples.png` and `reports/final_report/figures/`, the progress and final reports, the presentation slides, the prediction gallery, and the E11 rating kit produced by `scripts/e11_make_audit_kit.py` are derived from xBD imagery and are shared under the same CC BY-NC-SA 4.0 licence, for non-commercial use with attribution to the xBD authors.
