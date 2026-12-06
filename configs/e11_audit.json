@@ -1,0 +1,20 @@
+{
+  "experiment": "E11: blind visibility audit of Hurricane Harvey damaged buildings (failure mode F1)",
+  "scripts": "scripts/e11_make_audit_kit.py (sample and rating kit); scripts/e11_analyze.py (agreement and model recall)",
+  "outputs": "reports/e11_audit/",
+  "data": "test event hurricane-harvey; descriptive only, no model selected or changed",
+  "sample": {
+    "pool": "hurricane-harvey buildings labelled minor-damage or major-damage (10,901), sorted by uid",
+    "size": 100,
+    "seed": 11,
+    "drawn": "71 major-damage, 29 minor-damage"
+  },
+  "rendering": "before/after crops centred on the building, side 3 x longest bbox side clamped to [96, 400] px, resized to 300 px, building outlined",
+  "raters": "three team members, independently and blind to labels, predictions and each other",
+  "questions": {
+    "q1_damage_visible": "visible / not_visible / unsure (yes/no accepted as visible/not_visible)",
+    "q2_water_or_debris": "yes / no / unsure"
+  },
+  "analysis": "Fleiss' kappa and pairwise Cohen's kappa; majority vote per building; share of buildings each main-run model calls damaged (mean over 3 seeds), per majority group",
+  "predictions": "xbd_results/test_predictions.csv (main run)"
+}

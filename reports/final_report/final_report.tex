@@ -1,0 +1,294 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\arraystretch}{1.08}
+\newcommand{\absdiff}{|\mathrm{post}-\mathrm{pre}|}
+
+\begin{document}
+
+\title{Does Change Modelling Help Building-Damage Classification on Unseen Disasters? A Controlled Study on xBD}
+
+\author{\IEEEauthorblockN{Akashkumar Senthilkumar, Denisha Tank, Kavan Siddesh, Shruthi Thirukumaran}
+\IEEEauthorblockA{DATA 255 Deep Learning Vision, Team 11\\San Jos\'e State University}}
+
+\maketitle
+
+\begin{abstract}
+After a disaster, responders need building-level damage estimates for events that no model has seen. We ask whether explicitly modelling visual change between pre- and post-disaster crops improves four-class damage classification on held-out disaster events, and whether Monte Carlo (MC) dropout uncertainty identifies the cases a model gets wrong. On the xBD dataset we compare a scratch CNN, a post-only ResNet-18, a pre/post concatenation model, a Siamese model using $[\mathrm{post},\absdiff]$ features, and an ablation adding both, each over three seeds with an event-disjoint split frozen before training. On the two held-out test events, all models reach only 0.22--0.24 macro-F1; the change model beats post-only by $+0.009$ but not concatenation ($-0.006$). Leave-one-event-out evaluation over eight further events shows the same small advantage in six of eight events ($+0.011$, 95\% CI $-0.004$ to $+0.025$), absent on floods. MC dropout barely differs from softmax confidence, and post-hoc temperature scaling, class offsets and a retrained recipe leave held-out macro-F1 unchanged. A blind audit by three team members found no visible damage on any of 100 randomly sampled flood-hurricane buildings labelled minor or major, so much of the test error reflects labels that are not visible in the imagery rather than a fixable model failure. Code, configurations and checkpoint checksums are public, and a member who did not write the models reproduced the reported evaluations exactly.
+\end{abstract}
+
+\begin{IEEEkeywords}
+building damage assessment, change detection, Siamese networks, domain shift, uncertainty, xBD
+\end{IEEEkeywords}
+
+%=======================================================================
+\section{Introduction and Research Question}
+Satellite imagery is often the first complete view of a disaster area. Assigning a damage level to every building lets responders prioritise search, shelter and repair, but a model is only useful if it works on the \emph{next} disaster, not the ones it was trained on. Damage is defined by change: a roof that is grey and intact before and after a storm is undamaged, whatever its appearance. Models that see only the post-disaster image must infer damage from appearance alone, which can transfer poorly when a new event looks different.
+
+\textbf{Research question.} Does explicitly modelling visual change between pre- and post-disaster building crops improve damage classification and prediction reliability on disaster events unseen during training?
+
+\textbf{Hypotheses.} \emph{H1:} a Siamese change-aware model achieves higher macro-F1 and lower ordinal severity error than a post-only model and a simple pre/post fusion model on held-out events. \emph{H2:} predictive uncertainty identifies difficult or corrupted cases, so abstaining on the least certain predictions improves accepted accuracy and exposes calibration differences between events.
+
+\textbf{Success criteria.} H1 is supported if the change model's macro-F1 gain over both baselines has a paired 95\% bootstrap CI above zero in at least two of three seeds. H2 is supported if MC dropout improves error-detection AUROC or the area under the risk--coverage curve (AURC) over softmax confidence, and the validation-chosen abstention threshold carries over to the test events.
+
+\textbf{Contributions.} (i)~A controlled comparison of five models under one protocol, with the feature-difference term isolated by ablation. (ii)~Evaluation on held-out events only, including leave-one-event-out (LOEO) over eight development events after the test events were frozen. (iii)~Diagnosis of the failure on the main test event, including a blind three-rater visibility audit. (iv)~A reproducibility package checked by a fresh-environment rerun and by a team member who did not write the models.
+
+%=======================================================================
+\section{Related Work}
+\textbf{Dataset and benchmark.} xBD~\cite{xbd} provides pre- and post-disaster satellite image pairs from 19 disasters with over 850{,}000 building polygons labelled on a four-level damage scale (no, minor, major damage, destroyed); it underlies the xView2 challenge~\cite{xview2site,ibm}. We use the Challenge training set and its four-level labels.
+
+\textbf{Change-aware architectures.} Fully convolutional Siamese networks for change detection~\cite{daudt} process both images with shared weights and combine features by concatenation or by their absolute difference; we adapt the difference variant to building-level classification. For xBD specifically, multi-temporal fusion combines pre- and post-disaster features from a shared backbone for damage classification~\cite{weber}, and later work combined the two views at several scales, with a hierarchical transformer~\cite{kaur} or with multi-step feature fusion~\cite{zarski}. These methods are larger than ours and are mostly evaluated with test images drawn from the training disasters. We keep the backbone fixed (ResNet-18~\cite{resnet}, ImageNet weights~\cite{imagenet}) and change only how the two views are combined, so any difference is attributable to the fusion.
+
+\textbf{Generalisation to new disasters.} Gerard et al.~\cite{gerard} show that a simple, strong xBD baseline loses much of its performance when the test location or disaster is not represented in training. This motivates our event-disjoint split and LOEO evaluation, and it is why we report per-event results instead of a single pooled score.
+
+\textbf{Uncertainty under shift.} MC dropout approximates Bayesian model uncertainty by sampling dropout at test time~\cite{gal}. Modern networks are often over-confident, which temperature scaling corrects on in-distribution data~\cite{guo}, but calibration and uncertainty quality degrade under dataset shift~\cite{ovadia}. Selective classification evaluates abstention with risk--coverage curves~\cite{geifman}, and corruption benchmarks test robustness to image degradation~\cite{hendrycks}. We test whether these tools still help when the shift is a new disaster event.
+
+%=======================================================================
+\section{Dataset and Evaluation Protocol}
+\textbf{Data.} We use the xView2 Challenge training set (\texttt{train\_images\_labels\_targets.tar}, SHA1 \texttt{b37a4ef4\ldots714b}, CC BY-NC-SA 4.0)~\cite{xbd,xview2site}: 2{,}799 pre/post 1024\,px RGB image pairs from 10 events with polygon annotations. Parsing the post-disaster files gives 162{,}787 building polygons; we exclude 2{,}993 marked \emph{un-classified}, leaving \textbf{159{,}794} buildings. A dataset card in the repository documents the audit.
+
+\textbf{Event-disjoint split.} All buildings and scenes of an event go to one partition. Events were assigned by a deterministic rule that uses labels only: every class has at least 100 buildings in each split and building shares are closest to 70/15/15. The split was frozen to \texttt{event\_split.json} before any training. We verified that no event, scene or building ID is shared between splits, and class weights use the training split only. Table~\ref{tab:split} shows the result.
+
+\begin{table}[t]
+\caption{Event-Disjoint Split and Class Distribution}
+\label{tab:split}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Split & Events & Buildings & None & Minor & Major & Destr.\\
+\midrule
+Train & 6 events$^{a}$ & 113{,}131 & 83.3\% & 5.0\% & 3.5\% & 8.2\%\\
+Val. & matthew, socal-fire & 23{,}256 & 48.0\% & 28.5\% & 8.6\% & 14.9\%\\
+Test & harvey, guatemala & 23{,}407 & 51.5\% & 11.4\% & 35.2\% & 1.8\%\\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{\columnwidth}{\scriptsize $^{a}$hurricane-florence, hurricane-michael, mexico-earthquake, midwest-flooding, palu-tsunami, santa-rosa-wildfire. Test: hurricane-harvey 22{,}725 buildings (97.1\%), guatemala-volcano 682.}
+\end{table}
+
+\textbf{Data-quality findings.} (i)~Imbalance: no-damage is 83\% of training buildings. (ii)~Label shift: major damage is 3.5\% of training but 35.2\% of test buildings, almost all from Harvey. (iii)~20.6\% of buildings hit the 32\,px minimum crop and 2{,}796 have a longest side under 10\,px. (iv)~15.4\% of crops extend past the image border and are black-padded. (v)~Guatemala has only 9 minor and 9 major buildings, so its per-class results are unreliable. (vi)~Pre and post annotation centres coincide within 1\,px for 97.9\% of buildings, but image registration itself was not measured; misalignment is visible in some pairs (Section~\ref{sec:error}).
+
+\textbf{Metrics.} The primary metric, fixed before the main runs, is \textbf{macro-F1} over the four classes, because no-damage dominates and accuracy would reward predicting it everywhere. Every compared split, event, bootstrap resample and fold contains all four classes. Secondary metrics are per-class recall, ordinal severity MAE (labels 0--3), expected calibration error (ECE, 15 bins), AURC and error-detection AUROC; we also report parameters, training time and latency. Trained comparisons use three seeds (42, 123, 2026) and report mean $\pm$ SD; within a run, 95\% CIs come from 1{,}000 bootstrap resamples of \emph{scenes}, because buildings in one scene are correlated, and the same resamples are shared across models so differences are paired.
+
+\textbf{Protocol for validation and test.} Validation alone selected checkpoints (best validation macro-F1), the abstention threshold and all post-hoc parameters; other hyperparameters are fixed defaults with no search. The test events were evaluated once for the main run after every choice was fixed. Two follow-ups (Section~\ref{sec:posthoc}) were decided after that evaluation, so we label them post-hoc and exploratory. The test events were then frozen: later experiments use LOEO on the eight development events, in which 15\% of each remaining event's scenes form the inner validation set and the held-out event is excluded from training and checkpoint selection. ImageNet contains no xBD imagery, so we know of no overlap between pretraining and evaluation data.
+
+%=======================================================================
+\section{Methods}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{pipeline.png}
+\caption{Pipeline. The split is frozen before training, validation drives every selection, and the test events are scored once for the main run; post-hoc follow-ups and later analyses are labelled as such.}
+\label{fig:pipeline}
+\end{figure*}
+
+\textbf{Input.} For each building, pre and post crops are centred on its annotation centre in each image with a common side of $1.5\times$ the longer side of the post-polygon bounding box, clamped to [32, 384]\,px, then resized to $128\times128$ and ImageNet-normalised (Fig.~\ref{fig:pipeline}). Polygon-sized crops make small and large buildings fill a similar fraction of the input, the $1.5\times$ margin keeps nearby debris, water or burn scars, and a common side aligns the two views for differencing. Crops are cached once in a 14.6\,GB memory-mapped array.
+
+\textbf{Models.} All models output four class logits (Fig.~\ref{fig:arch}).
+\begin{itemize}
+\item \emph{Reference baseline:} a small CNN trained from scratch on the post crop (three conv blocks with 32/64/128 channels, batch norm and ReLU; global pooling; dropout 0.3; linear layer; 94\,k parameters).
+\item \emph{Strong baseline:} ImageNet-pretrained ResNet-18~\cite{resnet,imagenet} on the post crop, with a 512$\to$256$\to$4 head and dropout 0.3.
+\item \emph{Fusion baseline:} a shared-weight ResNet-18 on both crops; the head receives $[\mathrm{pre},\mathrm{post}]$ features.
+\item \emph{Team model:} the same Siamese backbone with head input $[\mathrm{post},\absdiff]$, following the difference design of~\cite{daudt}.
+\item \emph{Feature-difference ablation:} head input $[\mathrm{pre},\mathrm{post},\absdiff]$, which adds only the difference term to the fusion baseline (1{,}024$\to$1{,}536 features, +0.13\,M parameters).
+\end{itemize}
+The fusion baseline and the team model have identical parameter counts, so comparing them isolates the representation of the two views.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+  box/.style={draw, rounded corners=1pt, align=center, minimum height=5mm, inner sep=2pt},
+  arr/.style={-{Stealth[length=1.6mm]}, thin}]
+\node[box, fill=orange!12, text width=9mm] (pre) {pre\\crop};
+\node[box, fill=orange!12, text width=9mm, below=6mm of pre] (post) {post\\crop};
+\node[box, right=4mm of pre, fill=blue!6] (rp) {ResNet-18};
+\node[box, right=4mm of post, fill=blue!6] (rq) {ResNet-18};
+\draw[dashed] (rp) -- node[right, font=\tiny] {shared} (rq);
+\node[box, fill=green!8, text width=20mm] (fuse) at ($(rp)!0.5!(rq) + (27mm,0)$) {fusion (one of)\\{[pre, post]}\\{[post, $|\Delta|$]} \textbf{team}\\{[pre, post, $|\Delta|$]}};
+\node[box, right=3mm of fuse, text width=10mm] (head) {MLP 256\\drop 0.3\\$\to$ 4};
+\draw[arr] (pre) -- (rp); \draw[arr] (post) -- (rq);
+\draw[arr] (rp.east) -- node[above, sloped, font=\tiny] {$f_\mathrm{pre}$} (fuse.west);
+\draw[arr] (rq.east) -- node[below, sloped, font=\tiny] {$f_\mathrm{post}$} (fuse.west);
+\draw[arr] (fuse) -- (head);
+\end{tikzpicture}
+\caption{Paired models. A shared ImageNet-pretrained ResNet-18 encodes both crops; the variants differ only in the fused feature vector, where $|\Delta|=|f_\mathrm{post}-f_\mathrm{pre}|$. Post-only models use $f_\mathrm{post}$ alone. MC dropout samples the head's dropout 50 times.}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Uncertainty.} MC dropout~\cite{gal} runs 50 stochastic passes through the classifier head; ResNet-18 has no internal dropout, so backbone features are computed once per batch, which is a limitation of this approximation. We compare the deterministic maximum softmax probability with the MC mean probability, predictive entropy and mutual information as confidence scores. The abstention threshold is the value that keeps 80\% of \emph{validation} buildings and is then applied unchanged to the test events.
+
+\textbf{Robustness.} On a fixed 2{,}048-building test subset we apply five corruptions to the input crops: Gaussian blur, brightness change, contrast reduction, haze and a random masked patch.
+
+\textbf{Implementation.} Data parsing, the split rule and leakage checks, the crop cache, the paired dataset and augmentation, the small CNN and fusion heads, the training loop, macro-F1, MAE and ECE code, the scene bootstrap, MC dropout and risk--coverage analysis, and the corruption suite were written by the team. We reuse torchvision's ResNet-18 and ImageNet weights, PyTorch~\cite{pytorch} (AdamW, mixed precision, cross-entropy) and scikit-learn~\cite{sklearn} for reference metric implementations.
+
+%=======================================================================
+\section{Experimental Setup}
+All models train with AdamW (learning rate $10^{-4}$, weight decay $10^{-4}$), batch size 64, 12 epochs, fp16 mixed precision and class-weighted cross-entropy (inverse training frequency). The checkpoint with the best validation macro-F1 is kept. Training augmentation is horizontal and vertical flips, $90^\circ$ rotations and brightness scaling by $U(0.85,1.15)$, applied identically to both views so that augmentation cannot create a spurious change. Every model shares the budget, resolution, split and checkpoint rule; only the scratch CNN lacks pretraining.
+
+\textbf{Pipeline checks.} Before the main runs we confirmed that (1)~the initial loss of each untrained model is 1.36--1.46 against $\ln 4=1.386$; (2)~the team model overfits a 64-building batch (loss $1.36\to0.0008$ in 150 steps); (3)~tensor shapes, ranges and labels are as expected and the two views differ; (4)~our macro-F1 and MAE equal scikit-learn's on all 30 run/split pairs, and ECE matches an independent implementation; and (5)~reloading the 15 checkpoints reproduces the logged metrics. A smoke test on capped subsets preceded the full run.
+
+\textbf{Experiments.} The main comparison (E1) and two ablations (E2: concatenation vs.\ difference; E3: adding the difference to concatenation) use all five models over three seeds. E4 compares uncertainty scores, E5--E7 cover per-event results, corruptions and cost. Follow-ups A and B (E8, E9) are post-hoc. E10 stratifies validation results by building size and padding, E11 is the visibility audit, E12 is LOEO over the eight development events (post-only vs.\ team model, one seed per fold), and E13 is a fresh-environment reproduction.
+
+\textbf{Hardware and software.} One NVIDIA RTX 4090 (24\,GB), AMD Ryzen 9 7950X, 128\,GB RAM; Python 3.13.3, PyTorch 2.11.0 with CUDA 12.8, torchvision 0.26.0. Training takes 22--27 minutes per run; the main run used 6.4 GPU-hours and all experiments about 21 GPU-hours.
+
+%=======================================================================
+\section{Results and Controlled Comparisons or Ablations}
+
+\begin{table*}[t]
+\caption{Main Comparison (Mean Over 3 Seeds; $\pm$ SD for Macro-F1). Validation Numbers Come From Validation-Selected Checkpoints and Are Optimistic.}
+\label{tab:main}
+\centering\footnotesize
+\begin{tabular}{@{}lccccccrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Validation} & \multicolumn{2}{c}{Test (held-out events)} & \multicolumn{1}{c}{Trainable} & \multicolumn{1}{c}{Train} & \multicolumn{1}{c}{Inference}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Model & Macro-F1 & MAE$\downarrow$ & ECE$\downarrow$ & Bal.\ acc. & Macro-F1 & MAE$\downarrow$ & params & min/run & ms/bldg\\
+\midrule
+Small CNN, post (reference) & $0.322\pm0.030$ & 1.020 & 0.091 & 0.329 & $0.216\pm0.021$ & 1.023 & 94\,k & 22.5 & 0.21\\
+ResNet-18, post (strong baseline) & $0.435\pm0.006$ & 0.636 & 0.187 & 0.448 & $0.221\pm0.014$ & 0.908 & 11.31\,M & 24.7 & 0.035\\
+ResNet-18 pair, $[\mathrm{pre},\mathrm{post}]$ (fusion) & $0.446\pm0.009$ & 0.653 & 0.113 & 0.473 & $0.236\pm0.008$ & 0.883 & 11.44\,M & 27.0 & 0.047\\
+\textbf{Team: Siamese $[\mathrm{post},|\Delta|]$} & $\mathbf{0.459\pm0.004}$ & \textbf{0.589} & 0.160 & 0.467 & $0.230\pm0.005$ & 0.877 & 11.44\,M & 27.0 & 0.046\\
+Ablation: $[\mathrm{pre},\mathrm{post},|\Delta|]$ & $0.449\pm0.013$ & 0.596 & 0.154 & 0.463 & $0.240\pm0.005$ & 0.866 & 11.57\,M & 27.1 & 0.044\\
+\midrule
+\textit{Always ``no damage''} & 0.162 & 0.905 & -- & 0.250 & 0.170 & 0.873 & \multicolumn{3}{c}{--}\\
+\textit{Random, training class mix} & 0.216 & 1.009 & -- & -- & 0.200 & 0.985 & \multicolumn{3}{c}{--}\\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{\textwidth}{\scriptsize Inference is a batched fp16 GPU forward pass per building; the small CNN's time is dominated by fixed overhead. All models share budget, resolution, split and checkpoint rule.}
+\end{table*}
+
+\textbf{Main comparison (Table~\ref{tab:main}).} On validation, the team model has the best macro-F1 and severity MAE. On the test events every model collapses to 0.22--0.24 macro-F1, barely above predicting the training class mix (0.200), and the ranking changes: the ablation and concatenation score highest. Pretraining matters less than expected on test: the scratch CNN and the post-only ResNet-18 differ by only 0.005 macro-F1, although the ResNet's MAE is 0.11 lower. Paired inputs cost about 10\% more training time and add 0.01\,ms per building.
+
+\begin{table}[t]
+\caption{Controlled Comparisons on the Test Events (Paired Scene Bootstrap Per Seed)}
+\label{tab:ablation}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Comparison & $\Delta$F1 & CI$>$0 & $\Delta$MAE & CI$<$0\\
+\midrule
+H1: post-only $\to$ team & $+0.009$ & 2/3 & $-0.031$ & 2/3\\
+E2: $[\mathrm{pre},\mathrm{post}]\to[\mathrm{post},|\Delta|]$ & $-0.006$ & 0/3 & $-0.006$ & 0/3\\
+E3: $[\mathrm{pre},\mathrm{post}]\to[\mathrm{pre},\mathrm{post},|\Delta|]$ & $+0.004$ & 0/3 & $-0.017$ & 3/3\\
+Pairing: post-only $\to[\mathrm{pre},\mathrm{post}]$ & $+0.016$ & 2/3 & $-0.025$ & 2/3\\
+Scratch CNN $\to$ ResNet-18 & $+0.005$ & 1/3 & $-0.115$ & 2/3\\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{\columnwidth}{\scriptsize $\Delta$ = mean over seeds of (second $-$ first). ``CI$>$0'': seeds whose 95\% CI lies above zero (below zero for MAE).}
+\end{table}
+
+\textbf{H1 is not supported as stated (Table~\ref{tab:ablation}).} The team model beats post-only (CI above zero in two of three seeds) but does not beat concatenation, which is itself better than post-only. Adding $|\Delta|$ to concatenation (E3) lowers severity MAE in every seed but leaves macro-F1 unchanged. Pairing the two views therefore helps a little; the specific difference representation does not add to plain concatenation on these events.
+
+\textbf{H1 beyond the test events (E12).} Because Harvey is 97\% of the test buildings, we repeated the post-only vs.\ team comparison with each development event held out in turn (Fig.~\ref{fig:loeo}). The team model is better on six of eight events, with a CI above zero on three (hurricane-michael $+0.049$, socal-fire $+0.021$, mexico-earthquake $+0.008$) and below zero on none. The equal-event mean rises from 0.306 to 0.317 ($\Delta=+0.011$, 95\% CI over folds $-0.004$ to $+0.025$; sign test $p=0.29$), and severity MAE falls in six of eight folds. The advantage is consistent in direction but small and not established at 95\% across events. The only two folds where the team model is worse are the floods, hurricane-florence and midwest-flooding.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{loeo_macro_f1.png}
+\caption{Leave-one-event-out over the eight development events (E12; one seed per fold). Left: held-out macro-F1. Right: paired difference (team $-$ post-only) with 95\% scene-bootstrap CI. The team model is worse only on the two flood events.}
+\label{fig:loeo}
+\end{figure*}
+
+\textbf{H2 has limited support.} For the team model, MC dropout and softmax confidence are nearly identical on the test events: ECE 0.391 vs.\ 0.397, AURC 0.441 vs.\ 0.442, and error-detection AUROC 0.565 for both. The threshold that keeps 80\% of validation buildings keeps 95\% of test buildings, and accepted accuracy rises only from 0.498 to 0.507, so the uncertainty signal does not transfer to the new events. Calibration does differ sharply by event (ECE 0.07 on Guatemala vs.\ 0.41 on Harvey), which is the event-level difference H2 anticipated, but neither score explains it.
+
+\textbf{Robustness.} On the 2{,}048-building subset, the team model's macro-F1 is 0.243 clean, 0.229 with blur, 0.247 with brightness change, 0.224 with reduced contrast, 0.213 with haze and 0.188 with a masked patch. Occlusion hurts most; all changes are small relative to the gap between validation and test.
+
+\textbf{Post-hoc follow-ups.}\label{sec:posthoc} These were decided after the main test evaluation and are exploratory. \emph{A} (no retraining): validation-fitted temperature scaling~\cite{guo} roughly halves test ECE (0.397$\to$0.231) without changing predictions; validation-fitted class offsets and three-seed ensembles~\cite{ensembles} move macro-F1 by at most 0.006. \emph{B} retrains all models with per-view photometric augmentation, random erasing and an ordinal loss term. It raises ResNet validation macro-F1 by 0.02--0.03, but test macro-F1 stays at 0.226--0.232 and the post-only to team advantage disappears ($\Delta=-0.001$, CI above zero in 0/3 seeds). B changes several components at once, so it compares recipes and does not isolate any one of them.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{curves.png}
+\caption{Training loss falls smoothly for all seeds, while validation macro-F1 oscillates by about $\pm0.03$ with no clear trend after epoch 2. Falling loss without better validation F1 suggests overfitting to the training events; checkpoint selection is noisy, hence three seeds.}
+\label{fig:curves}
+\end{figure}
+
+\textbf{Training diagnostics (Fig.~\ref{fig:curves}).} The selected epochs range from 2 to 11 across runs. The model keeps fitting the training events after its validation score has stopped improving, which is consistent with the large gap between validation and test.
+
+%=======================================================================
+\section{Error Analysis and Limitations}\label{sec:error}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{confusion.png}
+\caption{Row-normalised confusion matrices for the team model (seed 42; counts in brackets). On Harvey, 95\% of minor and 94\% of major buildings are predicted ``none''; on validation the same model recovers 65\% of destroyed buildings.}
+\label{fig:confusion}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{examples.png}
+\caption{Pre/post pairs sampled at random from each outcome group (team model, seed 42; confidence in brackets). Failures (e)--(g) are Harvey buildings labelled damaged but predicted ``none'' at 0.97--1.00, two of them with intact-looking roofs; (h) is a black-padded edge crop.}
+\label{fig:examples}
+\end{figure*}
+
+\textbf{Where the model fails.} The failure is concentrated on Harvey (Fig.~\ref{fig:confusion}): the model predicts major damage for only 1.4\% of Harvey buildings (seed 42), while 36\% are labelled major. Only 28.5\% of test errors are between adjacent severity levels; most are major$\to$none. Errors are almost as confident as correct predictions (mean confidence 0.88 vs.\ 0.91), which explains the weak error detection. The team model scores 0.226 on Harvey and 0.316 on Guatemala; weighting the two events equally reverses the test ranking (post-only 0.289 vs.\ team 0.271), but the reversal comes from Guatemala, whose minor and major classes have nine buildings each. We tested four candidate failure modes.
+
+\textbf{F1: damage not visible from overhead (E11).} Fig.~\ref{fig:examples}(e)--(f) suggested that many Harvey buildings labelled damaged have intact-looking roofs, consistent with flood damage that RGB imagery from above cannot show. We drew 100 Harvey buildings labelled minor or major at random (seed 11; 71 major, 29 minor) and rendered each as a before/after pair with the building outlined. Three members rated each pair independently and blind to labels and predictions: is damage to the building visible (visible / not visible / unsure), and is standing water or flood debris visible next to it? \emph{No rater marked any building as visibly damaged.} A majority said ``not visible'' for 73 buildings; the other 27 had no majority because of ``unsure'' answers. Zero of 100 bounds the share of Harvey minor/major buildings with visible damage at 3.6\% (95\% upper limit). Agreement was fair (all three identical on 61\%, Fleiss' $\kappa=0.30$; pairwise Cohen's $\kappa$ 0.14--0.62), and all disagreement was between ``not visible'' and ``unsure''. Water or debris was visible by majority for 36 buildings, 31 of them labelled major. On this sample the ResNet models flag damage at all for 6--10\% of buildings, close to their rate on all 10{,}901 Harvey minor/major buildings (4--6\%), so the sample is representative. The planned comparison of recall on visible vs.\ not-visible damage was not possible because the visible group is empty. E11 supports F1: on Harvey, much of the labelled damage is not visible in the imagery, so the low recall reflects a label--image mismatch more than a model that missed visible evidence. This analysis uses a test event but only describes errors; it selected or changed nothing. The audit was planned with two raters; a third was added after the first two ratings had been analysed, and was not shown them. One pair's outline fell in a no-data strip at the image edge.
+
+\textbf{F2: label-prior shift.} If models reproduce the training class prior, major-damage recall should fall as an event's major share exceeds training's. Across the eight LOEO folds the relation is not reliable (Spearman $\rho=-0.43$, $p=0.29$ post-only; $\rho=-0.14$, $p=0.74$ team), and validation-fitted class offsets (A) did not transfer. \emph{Not supported.}
+
+\textbf{F3: event-specific appearance instead of change cues.} The team model loses its advantage only on the two flood folds, and hurricane-florence repeats the Harvey pattern (major recall 0.04--0.08). Midwest-flooding does not (major recall about 0.70), and major recall is also low on non-flood hurricanes (matthew 0.07--0.11, michael 0.17--0.20). \emph{Partly supported:} change features do not help on floods, and separately, major damage is poorly recognised on hurricanes in general.
+
+\textbf{F4: tiny and border-padded crops (E10).} Pooled over validation, the smallest size quartile scores lower in 12 of 12 ResNet runs ($+0.078$ gap), but the gap reverses inside hurricane-matthew ($-0.080$) where small buildings score higher; padding lowers macro-F1 within matthew ($+0.054$) but barely within socal-fire ($+0.005$, 8 of 12 runs). The pooled gaps mostly reflect event and class mix. \emph{Not a general effect}, and not an explanation for the Harvey failure.
+
+\textbf{Limitations.} (1)~The test set is dominated by one flood event, so test conclusions are close to single-event conclusions; LOEO mitigates this but uses one seed per fold and only the post-only and team models. (2)~Seeds measure training variability, not variation across disasters, and bootstrap CIs measure finite-sample uncertainty within an event; neither supports claims of statistical significance across disasters. (3)~MC dropout covers only the head. (4)~Follow-ups A and B were scored on the test events after the main evaluation and are exploratory. (5)~E11 has three non-expert raters, blurry and sometimes misaligned post images, and only fair agreement on the water question. (6)~Crops are 128\,px; we did not test higher resolution.
+
+%=======================================================================
+\section{Computational and Responsible-Use Considerations}
+\textbf{Cost.} The ResNet models have 11.3--11.6\,M trainable parameters, train in 25--27 minutes per run and classify a building in about 0.04\,ms in batched fp16 inference, so the paired models cost only about 10\% more than post-only. The whole study, including LOEO and the reproductions, used about 21 GPU-hours on one consumer GPU. Corruption tests and MC dropout add no training cost.
+
+\textbf{Responsible use.} These models are research artefacts and are not suitable for operational damage assessment. Their held-out macro-F1 is close to a class-prior guess, and they miss almost all minor and major damage on the main flood event while remaining confident, so relying on them could direct help away from damaged homes. Any use would require event-specific validation and human review. The imagery shows private homes at high resolution; we use it only under its non-commercial CC BY-NC-SA 4.0 licence, publish only aggregate results and small crops, and do not link buildings to occupants. Coverage is uneven: six of the ten events are in the United States, and most are hurricanes or wildfires, so performance on other regions, building types and disaster types is unknown. Labels come from visual interpretation rather than ground surveys, and E11 shows that they can encode damage that the imagery does not show; models trained on such labels inherit that gap.
+
+\textbf{Reproducibility.} The repository contains the notebooks, configuration files for every reported experiment, the frozen split, saved metrics and figures, checkpoint checksums and a dataset card. Rerunning seed 42 for all five models from a fresh clone and environment (E13) reproduced every metric exactly ($\Delta=0$) with identical weights. In the cross-member check, a team member who did not write the models re-evaluated the shared post-only checkpoints from a fresh clone using the README; all four validation and test results matched the logged values.
+
+%=======================================================================
+\section{Conclusion}
+Explicitly modelling change between pre- and post-disaster crops gives a small, consistent but unestablished benefit on unseen disasters: the Siamese $[\mathrm{post},|\Delta|]$ model beats a post-only model on the test events and on six of eight held-out development events, but it does not beat simple concatenation, and its advantage disappears on floods. MC dropout adds almost nothing over softmax confidence under event shift, and calibration, class offsets and a stronger training recipe do not lift held-out macro-F1 above 0.24. The main test event is dominated by flood-damage labels that three blind raters could not see in the imagery, which limits what any image model can achieve there. For change-aware damage assessment, we conclude that evaluation on held-out events, per-event reporting and checks of label visibility matter more than the fusion design; future work should test higher-resolution inputs, multi-scale fusion~\cite{kaur,zarski} under the same event-held-out protocol, and labels or auxiliary data that capture flood damage.
+
+%=======================================================================
+\begin{thebibliography}{99}\footnotesize
+\bibitem{xbd} R. Gupta \emph{et al.}, ``\href{https://arxiv.org/abs/1911.09296}{xBD: A dataset for assessing building damage from satellite imagery},'' arXiv:1911.09296, 2019.
+\bibitem{xview2site} DIUx-xView, ``xView2 dataset and challenge resources.'' [Online]. Available: \url{https://xview2.org/dataset}
+\bibitem{ibm} IBM, ``\href{https://www.ibm.com/think/insights/the-xview2-ai-challenge}{The xView2 AI challenge}.'' [Online]. Available: \url{https://www.ibm.com/think/insights/the-xview2-ai-challenge}
+\bibitem{daudt} R. Caye Daudt, B. Le Saux, and A. Boulch, ``\href{https://arxiv.org/abs/1810.08462}{Fully convolutional Siamese networks for change detection},'' in \emph{Proc. IEEE ICIP}, 2018, pp. 4063--4067.
+\bibitem{weber} E. Weber and H. Kan\'e, ``\href{https://arxiv.org/abs/2004.05525}{Building disaster damage assessment in satellite imagery with multi-temporal fusion},'' arXiv:2004.05525, 2020.
+\bibitem{kaur} N. Kaur, C.-C. Lee, A. Mostafavi, and A. Mahdavi-Amiri, ``\href{https://arxiv.org/abs/2208.02205}{Large-scale building damage assessment using a novel hierarchical transformer architecture on satellite images},'' arXiv:2208.02205, 2022.
+\bibitem{zarski} M. \.Zarski and J. A. Miszczak, ``\href{https://arxiv.org/abs/2410.21901}{Multi-step feature fusion for natural disaster damage assessment on satellite images},'' arXiv:2410.21901, 2024.
+\bibitem{gerard} S. Gerard, P. Borne-Pons, and J. Sullivan, ``\href{https://arxiv.org/abs/2401.17271}{A simple, strong baseline for building damage detection on the xBD dataset},'' arXiv:2401.17271, 2024.
+\bibitem{resnet} K. He, X. Zhang, S. Ren, and J. Sun, ``\href{https://arxiv.org/abs/1512.03385}{Deep residual learning for image recognition},'' in \emph{Proc. IEEE CVPR}, 2016, pp. 770--778.
+\bibitem{imagenet} J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-Fei, ``\href{https://doi.org/10.1109/CVPR.2009.5206848}{ImageNet: A large-scale hierarchical image database},'' in \emph{Proc. IEEE CVPR}, 2009, pp. 248--255.
+\bibitem{gal} Y. Gal and Z. Ghahramani, ``\href{https://arxiv.org/abs/1506.02142}{Dropout as a Bayesian approximation: Representing model uncertainty in deep learning},'' in \emph{Proc. ICML}, 2016, pp. 1050--1059.
+\bibitem{guo} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``\href{https://arxiv.org/abs/1706.04599}{On calibration of modern neural networks},'' in \emph{Proc. ICML}, 2017, pp. 1321--1330.
+\bibitem{ovadia} Y. Ovadia \emph{et al.}, ``\href{https://arxiv.org/abs/1906.02530}{Can you trust your model's uncertainty? Evaluating predictive uncertainty under dataset shift},'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{geifman} Y. Geifman and R. El-Yaniv, ``\href{https://arxiv.org/abs/1705.08500}{Selective classification for deep neural networks},'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{hendrycks} D. Hendrycks and T. Dietterich, ``\href{https://arxiv.org/abs/1903.12261}{Benchmarking neural network robustness to common corruptions and perturbations},'' in \emph{Proc. ICLR}, 2019.
+\bibitem{ensembles} B. Lakshminarayanan, A. Pritzel, and C. Blundell, ``\href{https://arxiv.org/abs/1612.01474}{Simple and scalable predictive uncertainty estimation using deep ensembles},'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{pytorch} A. Paszke \emph{et al.}, ``\href{https://arxiv.org/abs/1912.01703}{PyTorch: An imperative style, high-performance deep learning library},'' in \emph{Proc. NeurIPS}, 2019.
+\bibitem{sklearn} F. Pedregosa \emph{et al.}, ``\href{https://jmlr.org/papers/v12/pedregosa11a.html}{Scikit-learn: Machine learning in Python},'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\end{thebibliography}
+
+%=======================================================================
+\section*{Contribution Statement}
+All four members contributed code, analysis and writing, reviewed another member's work, and can explain the full system.
+\begin{itemize}
+\item \textbf{Denisha Tank:} dataset audit and dataset card, annotation parsing and building index, polygon crop cache, label-count event split and leakage checks; E11 rater. Reviewed by Kavan Siddesh.
+\item \textbf{Shruthi Thirukumaran:} post-only and fusion baselines, training pipeline (class weights, mixed precision, config-checked checkpoints and resume), main 15-run training, follow-up B retraining, E10 and E12 runs, E13 reproduction, results tables and figures. Reviewed by Akashkumar Senthilkumar.
+\item \textbf{Kavan Siddesh:} Siamese change model and feature-difference ablation, comparison and ablation analysis, ordinal loss term (B), experiment configuration files, cross-member reproduction; E11 rater. Reviewed by Denisha Tank.
+\item \textbf{Akashkumar Senthilkumar:} dataset access check, MC dropout, calibration and risk--coverage analysis, corruption suite, metrics and scene bootstrap, follow-up A; E11 rater. Reviewed by Shruthi Thirukumaran.
+\end{itemize}
+
+\section*{Assistance Disclosure}
+We used ChatGPT/Codex for coding assistance, debugging, organizing the repository and report, and editing for clarity. AI assistance included suggestions for code and report structure. Our team reviewed and tested the suggested code and checked technical claims against the implementation and experimental outputs before including them.
+
+\end{document}

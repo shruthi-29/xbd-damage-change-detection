@@ -1,0 +1,3 @@
+question,raters,all_agree,fleiss_kappa,cohen_Akash_Denisha,cohen_Akash_Kavan,cohen_Denisha_Kavan,Akash_not_visible,Akash_unsure,Denisha_not_visible,Denisha_unsure,Kavan_not_visible,Kavan_unsure,Akash_no,Akash_yes,Denisha_no,Denisha_yes,Kavan_no,Kavan_yes
+q1,3,0.61,0.300406601291557,0.14201183431952644,0.16449086161879933,0.6248896734333627,95.0,5,68.0,32,63.0,37,,,,,,
+q2,3,0.46,0.2810640252426408,0.32992417563040033,0.25951437919752024,0.3331053351573187,,0,,13,,9,43.0,57.0,45.0,42.0,71.0,20.0

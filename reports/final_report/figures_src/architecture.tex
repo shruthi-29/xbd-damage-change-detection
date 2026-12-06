@@ -1,0 +1,22 @@
+% Architecture diagram (Fig. 2) as a standalone image for the Word version of the report.
+\documentclass[border=4pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[font=\small, node distance=3mm and 4mm,
+  box/.style={draw, rounded corners=1pt, align=center, minimum height=6mm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thin}]
+\node[box, fill=orange!12, text width=11mm] (pre) {pre\\crop};
+\node[box, fill=orange!12, text width=11mm, below=8mm of pre] (post) {post\\crop};
+\node[box, right=5mm of pre, fill=blue!6] (rp) {ResNet-18};
+\node[box, right=5mm of post, fill=blue!6] (rq) {ResNet-18};
+\draw[dashed] (rp) -- node[right, font=\scriptsize] {shared weights} (rq);
+\node[box, fill=green!8, text width=27mm] (fuse) at ($(rp)!0.5!(rq) + (42mm,0)$) {fusion (one of)\\{[pre, post]}\\{[post, $|\Delta|$]} \textbf{team}\\{[pre, post, $|\Delta|$]}};
+\node[box, right=4mm of fuse, text width=14mm] (head) {MLP 256\\dropout 0.3\\$\to$ 4 classes};
+\draw[arr] (pre) -- (rp); \draw[arr] (post) -- (rq);
+\draw[arr] (rp.east) -- node[above, sloped, font=\scriptsize] {$f_\mathrm{pre}$} (fuse.west);
+\draw[arr] (rq.east) -- node[below, sloped, font=\scriptsize] {$f_\mathrm{post}$} (fuse.west);
+\draw[arr] (fuse) -- (head);
+\end{tikzpicture}
+\end{document}

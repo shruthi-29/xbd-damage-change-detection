@@ -1,0 +1,101 @@
+audit_id,uid,scene,label,q1_Akash,q1_Denisha,q1_Kavan,q1_majority,q2_Akash,q2_Denisha,q2_Kavan,q2_majority
+E11-001,f735f32f-639e-48dd-b164-e0aaab7f6d44,hurricane-harvey_00000029,minor-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-002,70105e03-d58a-48e1-8b6d-207ce0d4bf39,hurricane-harvey_00000429,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-003,bfac9c90-2a36-41b1-9eba-6bb0bbc27636,hurricane-harvey_00000114,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-004,201f9414-a05f-4a77-a656-7e97fb1e19c6,hurricane-harvey_00000387,minor-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-005,dd13bd63-7015-49d8-85ed-a567aca9b701,hurricane-harvey_00000392,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-006,a992bcc7-94c5-4d87-86dc-9cd482f5be45,hurricane-harvey_00000089,minor-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-007,969e8cc8-4942-4e7d-906c-4b433d043cc0,hurricane-harvey_00000030,minor-damage,unsure,unsure,unsure,no majority,no,no,no,no
+E11-008,4d879436-061e-43c3-879d-d54e790fd9c1,hurricane-harvey_00000104,major-damage,unsure,not_visible,unsure,no majority,no,no,no,no
+E11-009,e78a7ba7-15bf-41b2-bb12-2d5e69891b90,hurricane-harvey_00000351,minor-damage,unsure,unsure,unsure,no majority,no,no,no,no
+E11-010,d9984a9f-9af4-42e6-8960-7f0e35d4baa5,hurricane-harvey_00000461,minor-damage,unsure,unsure,unsure,no majority,no,no,no,no
+E11-011,fa3f7a0b-82e5-4076-bd90-dffab92bb4a7,hurricane-harvey_00000212,major-damage,not_visible,unsure,not_visible,not_visible,no,no,no,no
+E11-012,3cb0f2d1-53dd-4eec-91b2-4df278f7d7e9,hurricane-harvey_00000392,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-013,03d84f11-6a23-4619-800f-128cc4137cdd,hurricane-harvey_00000439,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-014,3b26aa50-c26d-4392-8da6-5eed2a937f46,hurricane-harvey_00000132,major-damage,not_visible,not_visible,not_visible,not_visible,yes,unsure,yes,yes
+E11-015,5d0ad416-9f57-416e-9b8c-d268ce85597d,hurricane-harvey_00000429,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,no,yes
+E11-016,967ae64b-b614-49b2-b202-aac8afc0dea4,hurricane-harvey_00000387,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,unsure,no majority
+E11-017,ec0ca77c-5ea8-4534-ae53-2843cfeb22d3,hurricane-harvey_00000266,major-damage,not_visible,unsure,unsure,no majority,no,yes,no,no
+E11-018,bee2d89c-16a2-4241-b938-76ea861a5c8d,hurricane-harvey_00000429,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-019,f86b469b-45b1-4980-a69d-3028ec4b6876,hurricane-harvey_00000089,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,unsure,no,no majority
+E11-020,363fe3cb-f54e-4c42-9e03-6d9f4c02d0a6,hurricane-harvey_00000126,major-damage,not_visible,unsure,not_visible,not_visible,yes,yes,unsure,yes
+E11-021,ff024a22-fe7b-4ba4-bc35-db0e014d2b97,hurricane-harvey_00000507,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-022,132be60e-127f-4735-812b-20c5377893f8,hurricane-harvey_00000474,major-damage,not_visible,not_visible,not_visible,not_visible,no,yes,unsure,no majority
+E11-023,6ff3c3cb-41e6-4fae-9d84-54ebd756b14c,hurricane-harvey_00000429,major-damage,not_visible,not_visible,unsure,not_visible,yes,yes,no,yes
+E11-024,c9bbb1ba-94b6-45cb-a19b-77f1f5924756,hurricane-harvey_00000486,minor-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-025,c6c2c265-ee34-40db-afb6-25e4b307ad41,hurricane-harvey_00000427,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-026,24532a04-b426-4b94-89a2-11d0447fc339,hurricane-harvey_00000145,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,no,yes
+E11-027,dc948add-0704-4ead-af2d-c31f33705c5b,hurricane-harvey_00000101,minor-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-028,45b3bae7-ec0a-4de3-b2ea-ca5b30fccd52,hurricane-harvey_00000109,major-damage,not_visible,not_visible,unsure,not_visible,yes,unsure,no,no majority
+E11-029,216e9ff7-9afb-44f9-a2d3-a79082f97f39,hurricane-harvey_00000157,major-damage,not_visible,unsure,unsure,no majority,no,yes,no,no
+E11-030,59ac8ed1-92a4-429f-9e22-13f3b0ad02fe,hurricane-harvey_00000022,minor-damage,not_visible,unsure,not_visible,not_visible,yes,unsure,no,no majority
+E11-031,fad79bc2-39f1-4fce-baf7-6b93d769e9a9,hurricane-harvey_00000104,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-032,2246f75a-cf73-4e43-9eb6-a1d860383478,hurricane-harvey_00000477,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-033,eb21ce0d-085a-421b-955a-d38c353a9048,hurricane-harvey_00000484,major-damage,not_visible,unsure,unsure,no majority,yes,unsure,no,no majority
+E11-034,b1d00fa5-5f36-456f-8cb1-9da5c0c5d78d,hurricane-harvey_00000429,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-035,3e25a186-5a83-46a3-878c-5c6f043f1e67,hurricane-harvey_00000429,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,unsure,no,no majority
+E11-036,76eebe23-1651-4639-a49d-e628ccd3fe9c,hurricane-harvey_00000471,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-037,ef37bf08-4e48-46e4-8ecf-8280bb14f0c8,hurricane-harvey_00000433,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,unsure,no,no majority
+E11-038,20350e64-dcfd-434c-a2bb-48b9a69fa82b,hurricane-harvey_00000507,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-039,33376ed2-bbef-4f34-bee1-99fe3207e166,hurricane-harvey_00000224,major-damage,not_visible,unsure,unsure,no majority,no,yes,no,no
+E11-040,9d94ae47-230b-4fe1-bfc5-74c16169ddc3,hurricane-harvey_00000137,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,no,yes
+E11-041,8ac9f1ec-af7c-4110-8b1c-a383e979792f,hurricane-harvey_00000099,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,unsure,yes
+E11-042,4d84bde3-5cc6-4d4d-b4fd-adcc0c9743e7,hurricane-harvey_00000470,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-043,14984b5f-20cd-4a0e-a7c8-f4151859f7f4,hurricane-harvey_00000462,major-damage,not_visible,unsure,unsure,no majority,yes,yes,yes,yes
+E11-044,f9f0908d-5a4b-4972-bbab-08506d06b199,hurricane-harvey_00000471,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,no,yes
+E11-045,0811f670-a91e-415d-b150-df1b61f60c8e,hurricane-harvey_00000422,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-046,6ceeb143-2254-4dc1-89dc-e60e83ef6df3,hurricane-harvey_00000147,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-047,81efe06b-39a6-4b00-a6c9-3292a466e404,hurricane-harvey_00000089,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-048,aad2f213-d4e3-4e0d-9c20-14ca8d92a0ea,hurricane-harvey_00000099,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-049,825ba3a1-d21f-493b-bc97-de0ceaa767df,hurricane-harvey_00000488,minor-damage,not_visible,not_visible,unsure,not_visible,no,no,no,no
+E11-050,252d908c-d16f-4b2b-b2b8-d987c7f2db33,hurricane-harvey_00000205,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-051,8941401e-4a7e-4b55-bf7f-36fc66026380,hurricane-harvey_00000478,minor-damage,not_visible,not_visible,unsure,not_visible,yes,no,no,no
+E11-052,f9007985-1406-469c-bf58-417e5b99a413,hurricane-harvey_00000268,major-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-053,32e1b827-4844-4180-9f31-7c5c4dc321d8,hurricane-harvey_00000142,major-damage,not_visible,unsure,unsure,no majority,yes,yes,no,yes
+E11-054,cf0d5425-27f6-46b8-84aa-6d0200535f47,hurricane-harvey_00000109,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-055,e3ef3c79-78fd-492f-8d8b-34b6e5ed52f4,hurricane-harvey_00000472,major-damage,not_visible,not_visible,unsure,not_visible,no,no,no,no
+E11-056,9fc8a1d5-24e3-4437-8274-5a114fc4e87f,hurricane-harvey_00000438,major-damage,not_visible,unsure,unsure,no majority,yes,unsure,no,no majority
+E11-057,64e59d88-d2e9-43e1-9357-20289455ede9,hurricane-harvey_00000437,major-damage,not_visible,unsure,unsure,no majority,yes,yes,no,yes
+E11-058,57dfe0ff-8404-4039-97dd-c039de7c65c6,hurricane-harvey_00000509,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-059,7b0e4f56-f935-4581-a831-e24172b0a233,hurricane-harvey_00000271,minor-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-060,328da26f-7026-409e-8e97-01af1f42bbcf,hurricane-harvey_00000205,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-061,e63941ed-7530-4b2d-819e-d925a3d7b09c,hurricane-harvey_00000471,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-062,00cb6ead-2889-44e0-9459-a0ce0f2d8928,hurricane-harvey_00000007,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-063,e17a5ac4-5aef-4bc6-8857-a6cdba74eea4,hurricane-harvey_00000455,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-064,cbe30815-d211-48e7-976e-6ccaca7f79eb,hurricane-harvey_00000463,major-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-065,d533d3c4-f4d9-4aac-b4c9-72364003f798,hurricane-harvey_00000439,major-damage,not_visible,unsure,unsure,no majority,yes,no,no,no
+E11-066,dad75325-b469-44e6-aa64-946df7372ba7,hurricane-harvey_00000480,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,no,no
+E11-067,95696b81-4168-4f6c-84ca-d5fcdcf2531f,hurricane-harvey_00000361,major-damage,not_visible,not_visible,unsure,not_visible,no,unsure,no,no
+E11-068,adeef76d-41c2-4cd0-a550-737ac7459d17,hurricane-harvey_00000488,minor-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-069,57cbec44-21be-49e7-9530-17b15a8309ef,hurricane-harvey_00000109,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,unsure,yes
+E11-070,4cb108d1-6e30-4449-bddd-681b8b120a66,hurricane-harvey_00000356,minor-damage,not_visible,not_visible,not_visible,not_visible,no,yes,no,no
+E11-071,55f6ee65-ddb2-4741-ab63-b37a48d4606f,hurricane-harvey_00000509,minor-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-072,5612db68-2cb4-457f-9967-6830e1813483,hurricane-harvey_00000358,major-damage,not_visible,not_visible,not_visible,not_visible,no,yes,no,no
+E11-073,25093e2a-c35e-4083-88df-3afab6ce4602,hurricane-harvey_00000365,major-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-074,c83eb7a0-b50f-4159-bc55-c38bc345ec1f,hurricane-harvey_00000347,major-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-075,747d3bff-6cc8-4aae-a7f6-1e1c09c156fa,hurricane-harvey_00000480,minor-damage,not_visible,not_visible,not_visible,not_visible,no,yes,yes,yes
+E11-076,2120deff-a124-4531-99a0-0fa597cf18de,hurricane-harvey_00000434,major-damage,not_visible,unsure,not_visible,not_visible,yes,yes,yes,yes
+E11-077,03539fb1-e970-4bc8-bfcb-3e69c5e0872d,hurricane-harvey_00000145,minor-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-078,fe8aed1d-3a05-4929-9b89-01b81a4ae212,hurricane-harvey_00000145,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
+E11-079,77b6fc77-900e-46c8-acc8-b5f31946ab76,hurricane-harvey_00000347,major-damage,not_visible,unsure,unsure,no majority,no,yes,unsure,no majority
+E11-080,8ba35d28-01b4-4a88-ac41-2137d562e2a1,hurricane-harvey_00000419,major-damage,not_visible,unsure,unsure,no majority,yes,unsure,no,no majority
+E11-081,11c87fd1-76f0-44e8-9fff-41b97015015f,hurricane-harvey_00000437,major-damage,not_visible,unsure,unsure,no majority,yes,yes,no,yes
+E11-082,4651499d-bdc9-480e-82d4-9984055a654a,hurricane-harvey_00000462,major-damage,not_visible,unsure,not_visible,not_visible,yes,yes,unsure,yes
+E11-083,06e2b842-cf73-4d4f-a76b-06215e09dd28,hurricane-harvey_00000126,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,unsure,yes
+E11-084,a7b5ecba-0ad0-4281-95c5-61cd0e51f626,hurricane-harvey_00000104,major-damage,not_visible,not_visible,unsure,not_visible,yes,no,no,no
+E11-085,b9c9190a-1b67-423c-aeca-a78bed8de060,hurricane-harvey_00000477,major-damage,not_visible,not_visible,unsure,not_visible,no,no,no,no
+E11-086,283fb0cb-ae01-4527-9595-71c67587c04a,hurricane-harvey_00000387,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-087,fcc4cf42-23fa-4985-8b0b-beda02ea855f,hurricane-harvey_00000347,major-damage,not_visible,unsure,unsure,no majority,no,no,no,no
+E11-088,1feb4ef2-1d78-4d5c-ab1f-980544a8ee0f,hurricane-harvey_00000439,major-damage,not_visible,not_visible,not_visible,not_visible,no,unsure,no,no
+E11-089,b7a942b6-0a92-4b05-b065-8afa554a0986,hurricane-harvey_00000099,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,no,yes
+E11-090,b4858a11-39c9-40ea-bda8-13b81ad387ea,hurricane-harvey_00000470,major-damage,not_visible,unsure,unsure,no majority,yes,yes,unsure,yes
+E11-091,8fc43720-e65a-4301-b966-f867157b0c81,hurricane-harvey_00000492,minor-damage,not_visible,unsure,not_visible,not_visible,yes,yes,yes,yes
+E11-092,f0d454fc-69b8-43d3-8d72-4c962a535e28,hurricane-harvey_00000356,minor-damage,not_visible,not_visible,unsure,not_visible,no,no,no,no
+E11-093,7e5c7a99-1e2d-440b-8ffe-c9be78e12551,hurricane-harvey_00000491,major-damage,not_visible,not_visible,not_visible,not_visible,no,no,no,no
+E11-094,d130dbde-57d4-4a0a-a16c-d169887674d6,hurricane-harvey_00000137,major-damage,not_visible,not_visible,not_visible,not_visible,no,unsure,no,no
+E11-095,98359bca-ea8b-416a-b58a-7fafc3563b70,hurricane-harvey_00000426,major-damage,not_visible,not_visible,unsure,not_visible,no,yes,no,no
+E11-096,2bc6ff51-189b-4721-a30b-254574131b0b,hurricane-harvey_00000146,major-damage,not_visible,not_visible,not_visible,not_visible,yes,no,yes,yes
+E11-097,e46e27fc-fc03-4e6c-aa3d-0b839829b2a6,hurricane-harvey_00000137,major-damage,unsure,unsure,unsure,no majority,yes,unsure,no,no majority
+E11-098,9bbd88e5-3d16-4c10-96b5-e68f13af1073,hurricane-harvey_00000264,major-damage,not_visible,unsure,unsure,no majority,yes,yes,no,yes
+E11-099,8ce0fe08-8c02-4f77-aaf2-ceed3e3650d9,hurricane-harvey_00000358,major-damage,not_visible,not_visible,not_visible,not_visible,no,yes,yes,yes
+E11-100,7b1b246e-4c3a-4c14-958d-42d4926d7303,hurricane-harvey_00000092,major-damage,not_visible,not_visible,not_visible,not_visible,yes,yes,yes,yes
