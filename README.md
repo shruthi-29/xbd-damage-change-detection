@@ -14,6 +14,7 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 ├── README.md
 ├── requirements.txt
 ├── configs/                                    settings of each reported experiment (one JSON per experiment)
+│   └── README.md                               what each configuration file records
 ├── docs/
 │   ├── DATA255_Team11_Project_Proposal.pdf     approved proposal
 │   └── dataset_card.md                         dataset source, licence, counts, split, preprocessing, data audit, limits
@@ -35,6 +36,8 @@ DATA 255 (Deep Learning), Team 11: Akashkumar Senthilkumar, Denisha Tank, Kavan 
 │   ├── e11_make_audit_kit.py                   E11: draws the audit sample and builds the blind rating kit
 │   ├── e11_analyze.py                          E11: rater agreement and model recall by visibility
 │   ├── make_evidence.py                        sanity checks and figures for the progress report
+│   ├── make_prediction_gallery.py              builds reports/gallery/prediction_gallery.html
+│   ├── prediction_gallery_template.html        page template for the prediction gallery
 │   ├── build_report_docx.js                    Word version of the progress report
 │   └── build_final_report_docx.js              Word version of the final report
 ├── xbd_results/                                results: split, metric tables (CSV), figures, run configuration
